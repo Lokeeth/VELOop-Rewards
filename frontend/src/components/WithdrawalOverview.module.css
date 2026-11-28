@@ -1,0 +1,251 @@
+
+.section {
+  margin-top: 30px;
+  color: #ffffff;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.heading p {
+  color: #9daac5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+}
+
+.icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 22px;
+}
+
+.total {
+  background: #293b5b;
+  color: #82aaff;
+}
+
+.pending {
+  background: #473c27;
+  color: #f3c969;
+}
+
+.approved {
+  background: #203e37;
+  color: #6bd6a0;
+}
+
+.rejected {
+  background: #49313b;
+  color: #f39aaa;
+}
+
+.statCard p {
+  color: #9daac5;
+  font-size: 12px;
+  margin: 0 0 7px;
+}
+
+.statCard h3 {
+  color: #ffffff;
+  font-size: 23px;
+  margin: 0;
+}
+
+.totalWithdrawn {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding: 23px;
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+}
+
+.walletIcon {
+  width: 55px;
+  height: 55px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #303e61;
+  color: #f3c969;
+  border-radius: 12px;
+  font-size: 25px;
+}
+
+.totalWithdrawn p {
+  color: #aebbd5;
+  font-size: 13px;
+  margin: 0 0 7px;
+}
+
+.totalWithdrawn h3 {
+  color: #ffffff;
+  font-size: 25px;
+  margin: 0 0 7px;
+}
+
+.totalWithdrawn span {
+  color: #7889aa;
+  font-size: 11px;
+}
+
+.requestCard {
+  margin-top: 20px;
+  padding: 24px;
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+}
+
+.requestCard h3 {
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.formDescription {
+  color: #9daac5;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.formGroup label {
+  color: #cbd5e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.formGroup input,
+.formGroup select {
+  width: 100%;
+  max-width: 450px;
+  padding: 12px 14px;
+  background: #272c42;
+  color: #ffffff;
+  border: 1px solid #424b68;
+  border-radius: 8px;
+  outline: none;
+}
+
+.formGroup input:focus,
+.formGroup select:focus {
+  border-color: #82aaff;
+}
+
+.formGroup select option {
+  background: #272c42;
+  color: #ffffff;
+}
+
+.balanceInfo {
+  color: #9daac5;
+  font-size: 13px;
+  margin: -7px 0 18px;
+}
+
+.balanceInfo strong {
+  color: #6bd6a0;
+}
+
+.submitButton {
+  padding: 12px 20px;
+  background: #4169e1;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #3156c5;
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.successMessage {
+  padding: 11px 14px;
+  background: #203e37;
+  color: #6bd6a0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.errorMessage {
+  padding: 11px 14px;
+  background: #49313b;
+  color: #f39aaa;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.notice {
+  color: #7889aa;
+  font-size: 12px;
+  margin: 16px 0 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 1000px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .requestCard {
+    padding: 18px;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}

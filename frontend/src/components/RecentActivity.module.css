@@ -1,0 +1,129 @@
+
+.section {
+  margin-top: 30px;
+  color: #ffffff;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.heading p {
+  color: #9daac5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.activityList {
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+  padding: 8px 20px;
+}
+
+.activityItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 4px;
+  border-bottom: 1px solid #30364d;
+}
+
+.activityItem:last-child {
+  border-bottom: none;
+}
+
+.activityIcon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.success {
+  background: #203e37;
+  color: #6bd6a0;
+}
+
+.referral {
+  background: #293b5b;
+  color: #82aaff;
+}
+
+.reward {
+  background: #473c27;
+  color: #f3c969;
+}
+
+.profile {
+  background: #38314f;
+  color: #bba3ff;
+}
+
+.withdrawal {
+  background: #49313b;
+  color: #f39aaa;
+}
+
+.activityDetails {
+  flex: 1;
+  min-width: 0;
+}
+
+.activityDetails h3 {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 5px;
+}
+
+.activityDetails p {
+  color: #aebbd5;
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+
+.activityDetails span {
+  color: #7889aa;
+  font-size: 11px;
+}
+
+.reward {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .activityList {
+    padding: 6px 12px;
+  }
+
+  .activityItem {
+    gap: 10px;
+  }
+
+  .activityIcon {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .activityDetails p {
+    font-size: 11px;
+  }
+
+  .reward {
+    font-size: 11px;
+  }
+}

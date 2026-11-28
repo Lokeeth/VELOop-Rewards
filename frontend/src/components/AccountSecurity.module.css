@@ -1,0 +1,163 @@
+
+.section {
+  margin-top: 30px;
+  color: #ffffff;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.heading p {
+  color: #9daac5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.securityCard {
+  padding: 24px;
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+}
+
+.securityHeader {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #30364d;
+}
+
+.securityIcon {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #293b5b;
+  color: #82aaff;
+  border-radius: 10px;
+  font-size: 23px;
+}
+
+.securityHeader h3 {
+  font-size: 16px;
+  margin: 0 0 6px;
+}
+
+.securityHeader p {
+  color: #9daac5;
+  font-size: 12px;
+  margin: 0;
+}
+
+.form {
+  max-width: 600px;
+  padding-top: 22px;
+}
+
+.formGroup {
+  margin-bottom: 17px;
+}
+
+.formGroup label {
+  display: block;
+  color: #aebbd5;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.passwordInput {
+  display: flex;
+  align-items: center;
+  background: #151827;
+  border: 1px solid #38435e;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.passwordInput:focus-within {
+  border-color: #6595f5;
+}
+
+.passwordInput input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.passwordInput input::placeholder {
+  color: #71809e;
+}
+
+.eyeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: #9daac5;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.eyeButton:hover {
+  color: #ffffff;
+}
+
+.hint {
+  display: block;
+  color: #8ea9d8;
+  font-size: 11px;
+  margin-top: -8px;
+  margin-bottom: 17px;
+}
+
+.message {
+  color: #f3c969;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.submitButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  color: #ffffff;
+  background: #426fc4;
+  border: 1px solid #6595f5;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitButton:hover {
+  background: #527fd4;
+}
+
+@media (max-width: 600px) {
+  .securityCard {
+    padding: 17px;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}

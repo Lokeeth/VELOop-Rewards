@@ -1,0 +1,75 @@
+
+.section {
+  width: 100%;
+  margin-top: 25px;
+}
+
+.card {
+  background-color: #1d2032;
+  border: 1px solid #303449;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.label {
+  color: #858ba3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.header h2 {
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.levelIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: #303d62;
+  color: #78a4ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.xpDetails {
+  display: flex;
+  justify-content: space-between;
+  color: #c5c9d6;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 11px;
+  background-color: #303449;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #477fe9, #75a5ff);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.remaining {
+  color: #858ba3;
+  font-size: 13px;
+  margin: 15px 0 0;
+}

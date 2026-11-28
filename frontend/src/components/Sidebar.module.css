@@ -1,0 +1,99 @@
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background-color: #1d2032;
+  border-right: 1px solid #303449;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #ffffff;
+  margin-bottom: 45px;
+  padding-left: 12px;
+}
+
+.logo span {
+  color: #5b8def;
+}
+
+.menuTitle {
+  color: #858ba3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin: 0 0 15px 12px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 8px;
+  color: #aeb4c8;
+  font-size: 14px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.menuItem:hover {
+  background-color: #292e45;
+  color: #ffffff;
+}
+
+.active {
+  background-color: #303d62;
+  color: #ffffff;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.sidebarFooter {
+  margin-top: auto;
+  padding: 18px 8px 0;
+  border-top: 1px solid #303449;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.userAvatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #5b8def;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.userName {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.userRole {
+  color: #858ba3;
+  font-size: 11px;
+  margin: 3px 0 0;
+}

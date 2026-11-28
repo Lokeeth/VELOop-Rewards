@@ -1,0 +1,111 @@
+
+.section {
+  margin-top: 30px;
+  color: #ffffff;
+}
+
+.heading {
+  margin-bottom: 20px;
+}
+
+.heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.heading p {
+  color: #9daac5;
+  font-size: 14px;
+  margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.actionCard {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 18px;
+  text-align: left;
+  background: #1d2032;
+  border: 1px solid #30364d;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.actionCard:hover:not(:disabled) {
+  border-color: #6595f5;
+  transform: translateY(-3px);
+}
+
+.actionCard:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 21px;
+}
+
+.rewards {
+  background: #473c27;
+  color: #f3c969;
+}
+
+.withdraw {
+  background: #49313b;
+  color: #f39aaa;
+}
+
+.referral {
+  background: #293b5b;
+  color: #82aaff;
+}
+
+.achievements {
+  background: #38314f;
+  color: #bba3ff;
+}
+
+.details {
+  min-width: 0;
+}
+
+.details h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 5px;
+}
+
+.details p {
+  color: #9daac5;
+  font-size: 11px;
+  margin: 0;
+}
+
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

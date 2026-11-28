@@ -1,0 +1,166 @@
+.referralSection {
+  background: #202337;
+  border: 1px solid #30354d;
+  border-radius: 16px;
+  padding: 24px;
+  margin-top: 24px;
+  color: #ffffff;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.sectionHeader h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+}
+
+.sectionHeader p,
+.statCard p,
+.milestoneBox p,
+.xpBox p {
+  color: #a4a9bd;
+  font-size: 13px;
+  margin: 0;
+}
+
+.headerIcon,
+.statIcon,
+.xpIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #303650;
+  color: #8ca9ff;
+  border-radius: 12px;
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+}
+
+.referralCodeBox {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #191d30;
+  border: 1px solid #353b55;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.label {
+  color: #a4a9bd;
+  font-size: 12px;
+}
+
+.referralCodeBox h3 {
+  font-size: 19px;
+  margin: 6px 0 0;
+}
+
+.copyButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #536fe5;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.copyButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #191d30;
+  border: 1px solid #30354d;
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.statCard h3 {
+  font-size: 21px;
+  margin: 6px 0 0;
+}
+
+.statIcon {
+  flex-shrink: 0;
+}
+
+.xpBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #292541;
+  border: 1px solid #454064;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.xpBox h4,
+.milestoneBox h4 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+
+.xpBox span {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xpIcon {
+  color: #d5b5ff;
+  background: #40365b;
+  flex-shrink: 0;
+}
+
+.milestoneBox {
+  background: #191d30;
+  border: 1px solid #30354d;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .referralSection {
+    padding: 16px;
+  }
+
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .referralCodeBox {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+}
