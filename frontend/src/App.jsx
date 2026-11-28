@@ -6,16 +6,16 @@ import Login from "./pages/Login/Login";
 import Register from "./pages/Register/Register";
 import Dashboard from "./pages/UserProfile/Dashboard";
 
-import AdminLogin from "./pages/admin/AdminLogin";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminReferrals from "./pages/admin/AdminReferrals";
-import AdminUsers from "./pages/admin/AdminUsers";
-import AdminUserDetails from "./pages/admin/AdminUserDetails";
-import AdminWithdrawals from "./pages/admin/AdminWithdrawals";
-import AdminWallet from "./pages/admin/AdminWallet";
-import AdminLevels from "./pages/admin/AdminLevels";
-import AdminAchievements from "./pages/admin/AdminAchievements";
-import AdminLogs from "./pages/admin/AdminLogs";
+import AdminLogin from "./pages/Admin/AdminLogin";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
+import AdminReferrals from "./pages/Admin/AdminReferrals";
+import AdminUsers from "./pages/Admin/AdminUsers";
+import AdminUserDetails from "./pages/Admin/AdminUserDetails";
+import AdminWithdrawals from "./pages/Admin/AdminWithdrawals";
+import AdminWallet from "./pages/Admin/AdminWallet";
+import AdminLevels from "./pages/Admin/AdminLevels";
+import AdminAchievements from "./pages/Admin/AdminAchievements";
+import AdminLogs from "./pages/Admin/AdminLogs";
 
 
 
