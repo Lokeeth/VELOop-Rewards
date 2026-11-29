@@ -46,112 +46,137 @@ function Dashboard({ onLogout }) {
     fetchProfile();
   }, [onLogout]);
 
+  const sectionStyle = {
+    scrollMarginTop: '24px',
+    marginBottom: '24px',
+  };
+
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="dashboardLayout">
       <Sidebar />
 
       <main
+        className="dashboardMain"
         style={{
           flex: 1,
           minWidth: 0,
           width: 0,
           padding: '32px',
-          boxSizing: 'border-box'
+          boxSizing: 'border-box',
         }}
       >
-        <button
-          onClick={onLogout}
-          style={{
-            background: '#dc3545',
-            color: '#ffffff',
-            border: 'none',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            marginBottom: '20px'
-          }}
-        >
-          Logout
-        </button>
+        {/* OVERVIEW */}
+        <section id="overview" style={sectionStyle}>
+          <DashboardHeader onLogout={onLogout} />
 
-        <DashboardHeader />
+          <div>
+            <h2 style={{ color: '#ffffff' }}>
+              Your Rewards Dashboard
+            </h2>
 
-        <div>
-          <h2 style={{ color: '#ffffff' }}>
-            Your Rewards Dashboard
-          </h2>
+            <p style={{ color: '#858ba3' }}>
+              Track your rewards, achievements and progress.
+            </p>
+          </div>
 
-          <p style={{ color: '#858ba3' }}>
-            Track your rewards, achievements and progress.
-          </p>
-        </div>
+          {loading && (
+            <p style={{ color: '#ffffff' }}>
+              Loading your account...
+            </p>
+          )}
 
-        {loading && (
-          <p style={{ color: '#ffffff' }}>
-            Loading your account...
-          </p>
-        )}
+          {error && (
+            <p style={{ color: '#ff7777' }}>
+              {error}
+            </p>
+          )}
 
-        {error && (
-          <p style={{ color: '#ff7777' }}>
-            {error}
-          </p>
-        )}
+          <QuickActions />
+        </section>
 
-        {profile && rewards && (
-          <section
-            style={{
-              background: '#20243a',
-              padding: '20px',
-              borderRadius: '12px',
-              marginBottom: '24px',
-              color: '#ffffff'
-            }}
-          >
-            <h3>Connected Account</h3>
+        {/* MY PROFILE */}
+        <section id="profile" style={sectionStyle}>
+          {profile && rewards && (
+            <div
+              style={{
+                background: '#20243a',
+                padding: '20px',
+                borderRadius: '12px',
+                marginBottom: '24px',
+                color: '#ffffff',
+              }}
+            >
+              <h3>Connected Account</h3>
 
-            <p>Name: {profile.fullName}</p>
-            <p>Email: {profile.email}</p>
-            <p>Member ID: {profile.userId}</p>
-            <p>Referral Code: {profile.referralCode}</p>
-            <p>Account Status: {profile.accountStatus}</p>
+              <p>Name: {profile.fullName}</p>
+              <p>Email: {profile.email}</p>
+              <p>Member ID: {profile.userId}</p>
+              <p>Referral Code: {profile.referralCode}</p>
+              <p>Account Status: {profile.accountStatus}</p>
+            </div>
+          )}
 
-            <h4>Live Wallet Balances</h4>
+          <UserProfileDetails
+            profile={profile}
+            onProfileUpdated={setProfile}
+          />
 
-            <p>VEs: {rewards.VEs}</p>
-            <p>SVEs: {rewards.SVEs}</p>
-            <p>Gems: {rewards.gems}</p>
-            <p>Tokens: {rewards.tokens}</p>
-          </section>
-        )}
+          <ProfileHero profile={profile} />
+        </section>
 
-        <RewardCards rewards={rewards} />
+        {/* REWARDS */}
+        <section id="rewards" style={sectionStyle}>
+          {profile && rewards && (
+            <div
+              style={{
+                background: '#20243a',
+                padding: '20px',
+                borderRadius: '12px',
+                marginBottom: '24px',
+                color: '#ffffff',
+              }}
+            >
+              <h3>Live Wallet Balances</h3>
+              <p>VEs: {rewards.VEs}</p>
+              <p>SVEs: {rewards.SVEs}</p>
+              <p>Gems: {rewards.gems}</p>
+              <p>Tokens: {rewards.tokens}</p>
+            </div>
+          )}
 
-        <LevelProgress />
+          <RewardCards rewards={rewards} />
+          <LevelProgress />
+        </section>
 
-        <Achievements />
+        {/* ACHIEVEMENTS */}
+        <section id="achievements" style={sectionStyle}>
+          <Achievements />
+        </section>
 
-        <RecentActivity />
+        {/* WITHDRAWALS */}
+        <section id="withdrawals" style={sectionStyle}>
+          <WithdrawalOverview
+            rewards={rewards}
+            onRewardsUpdated={setRewards}
+          />
+        </section>
 
-        <QuickActions />
+        {/* REFERRALS */}
+        <section id="referrals" style={sectionStyle}>
+          <ReferralSnapshot
+            referralCode={profile?.referralCode}
+          />
+        </section>
 
-        <UserProfileDetails
-          profile={profile}
-          onProfileUpdated={setProfile}
-        />
+        {/* ACTIVITY */}
+        <section id="activity" style={sectionStyle}>
+          <RecentActivity />
+        </section>
 
-        <AccountSecurity />
-
-        <WithdrawalOverview
-        rewards={rewards}
-        onRewardsUpdated={setRewards}
-        />
-
-        <ReferralSnapshot
-          referralCode={profile?.referralCode}
-        />
-
-        <ProfileHero profile={profile} />
+        {/* SETTINGS */}
+        <section id="settings" style={sectionStyle}>
+          <AccountSecurity />
+        </section>
       </main>
     </div>
   );

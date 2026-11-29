@@ -45,6 +45,7 @@
   border-radius: 8px;
   color: #aeb4c8;
   font-size: 14px;
+  white-space: nowrap;
   transition: background-color 0.2s, color 0.2s;
 }
 
@@ -71,6 +72,19 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.sidebarFooter:hover {
+  background-color: #292e45;
+}
+
+.sidebarFooter:focus-visible {
+  outline: 2px solid #5b8def;
+  outline-offset: 3px;
 }
 
 .userAvatar {
@@ -83,6 +97,7 @@
   justify-content: center;
   font-weight: 700;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
 .userName {
@@ -96,4 +111,52 @@
   color: #858ba3;
   font-size: 11px;
   margin: 3px 0 0;
+}
+
+/* Mobile responsive sidebar */
+@media (max-width: 700px) {
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    height: auto;
+    padding: 14px 12px;
+    border-right: none;
+    border-bottom: 1px solid #303449;
+    overflow: hidden;
+  }
+
+  .logo {
+    font-size: 23px;
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .menuTitle {
+    margin: 0 0 8px 4px;
+  }
+
+  .navigation {
+    flex-direction: row;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  .menuItem {
+    flex: 0 0 auto;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .icon {
+    font-size: 16px;
+  }
+
+  .sidebarFooter {
+    margin-top: 10px;
+    padding: 10px 4px 0;
+  }
 }

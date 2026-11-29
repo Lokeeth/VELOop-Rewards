@@ -1,3 +1,6 @@
+
+import { useEffect, useState } from 'react';
+
 import {
   FiGrid,
   FiUser,
@@ -7,9 +10,9 @@ import {
   FiUsers,
   FiActivity,
   FiSettings,
-} from 'react-icons/fi'
+} from 'react-icons/fi';
 
-import styles from './Sidebar.module.css'
+import styles from './Sidebar.module.css';
 
 function Sidebar() {
   const menuItems = [
@@ -21,7 +24,23 @@ function Sidebar() {
     { name: 'Referrals', icon: <FiUsers />, link: '#referrals' },
     { name: 'Activity', icon: <FiActivity />, link: '#activity' },
     { name: 'Settings', icon: <FiSettings />, link: '#settings' },
-  ]
+  ];
+
+  const [activeItem, setActiveItem] = useState(
+    window.location.hash || '#overview'
+  );
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveItem(window.location.hash || '#overview');
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
 
   return (
     <aside className={styles.sidebar}>
@@ -36,9 +55,11 @@ function Sidebar() {
           <a
             key={item.name}
             href={item.link}
+            aria-current={activeItem === item.link ? 'location' : undefined}
             className={`${styles.menuItem} ${
-              item.name === 'Overview' ? styles.active : ''
+              activeItem === item.link ? styles.active : ''
             }`}
+            onClick={() => setActiveItem(item.link)}
           >
             <span className={styles.icon}>{item.icon}</span>
             <span>{item.name}</span>
@@ -46,15 +67,20 @@ function Sidebar() {
         ))}
       </nav>
 
-      <div className={styles.sidebarFooter}>
-        <div className={styles.userAvatar}>L</div>
-        <div>
-          <p className={styles.userName}>User Account</p>
-          <p className={styles.userRole}>Member</p>
-        </div>
-      </div>
+<a
+  href="#profile"
+  className={styles.sidebarFooter}
+  onClick={() => setActiveItem('#profile')}
+  aria-label="Go to My Profile"
+>
+  <div className={styles.userAvatar}>L</div>
+  <div>
+    <p className={styles.userName}>User Account</p>
+    <p className={styles.userRole}>Member</p>
+  </div>
+</a>
     </aside>
-  )
+  );
 }
 
-export default Sidebar
+export default Sidebar;

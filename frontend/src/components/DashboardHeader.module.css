@@ -107,3 +107,84 @@
     font-size: 24px;
   }
 }
+  .logoutButton {
+  background-color: #dc3545;
+  color: #ffffff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.logoutButton:hover {
+  background-color: #bb2d3b;
+}
+
+
+
+.dropdownWrapper {
+  position: relative;
+}
+
+.profile {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.popup {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  min-width: 230px;
+  padding: 14px;
+  background: #20243a;
+  border: 1px solid #303449;
+  border-radius: 10px;
+  z-index: 100;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+}
+
+.popup input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  background: #161827;
+  color: #ffffff;
+  border: 1px solid #303449;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.popup p {
+  color: #858ba3;
+  font-size: 13px;
+}
+
+.popup button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 6px;
+}
+
+.popup button:hover {
+  background: #303d62;
+}
+

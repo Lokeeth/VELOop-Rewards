@@ -4,9 +4,9 @@ import {
   FiDownload,
   FiUsers,
   FiAward,
-} from 'react-icons/fi'
+} from 'react-icons/fi';
 
-import styles from './QuickActions.module.css'
+import styles from './QuickActions.module.css';
 
 function QuickActions() {
   const actions = [
@@ -15,39 +15,49 @@ function QuickActions() {
       description: 'Check your reward balances',
       icon: <FiGift />,
       type: 'rewards',
-      target: '#rewards',
+      target: 'rewards',
     },
     {
       title: 'Withdraw Rewards',
       description: 'Manage your withdrawals',
       icon: <FiDownload />,
       type: 'withdraw',
-      target: null,
+      target: 'withdrawals',
     },
     {
       title: 'Invite Friends',
       description: 'Grow your referral network',
       icon: <FiUsers />,
       type: 'referral',
-      target: null,
+      target: 'referrals',
     },
     {
       title: 'View Achievements',
       description: 'Explore your milestones',
       icon: <FiAward />,
       type: 'achievements',
-      target: '#achievements',
+      target: 'achievements',
     },
-  ]
+  ];
 
   const handleAction = (action) => {
-    if (action.target) {
-      document.querySelector(action.target)?.scrollIntoView({
+    const section = document.getElementById(action.target);
+
+    if (section) {
+      window.history.replaceState(
+        null,
+        '',
+        `#${action.target}`
+      );
+
+      section.scrollIntoView({
         behavior: 'smooth',
         block: 'start',
-      })
+      });
+
+      window.dispatchEvent(new Event('hashchange'));
     }
-  }
+  };
 
   return (
     <section className={styles.section}>
@@ -60,14 +70,10 @@ function QuickActions() {
         {actions.map((action) => (
           <button
             key={action.type}
+            type="button"
             className={styles.actionCard}
             onClick={() => handleAction(action)}
-            disabled={!action.target}
-            title={
-              !action.target
-                ? 'Available when this module is implemented'
-                : action.title
-            }
+            title={action.title}
           >
             <div className={`${styles.icon} ${styles[action.type]}`}>
               {action.icon}
@@ -81,7 +87,7 @@ function QuickActions() {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
-export default QuickActions
+export default QuickActions;
