@@ -1,7 +1,22 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FiArrowLeft,
+  FiSearch,
+  FiUser,
+  FiCreditCard,
+  FiPlusCircle,
+  FiMinusCircle,
+  FiCheckCircle,
+  FiAlertCircle,
+  FiRefreshCw,
+  FiHash,
+  FiDollarSign
+} from "react-icons/fi";
+
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminWallet.module.css";
 
 function AdminWallet() {
   const navigate = useNavigate();
@@ -9,6 +24,8 @@ function AdminWallet() {
   const adminInfo = JSON.parse(
     sessionStorage.getItem("adminInfo") || "{}"
   );
+
+  const isSuperAdmin = adminInfo.role === "super_admin";
 
   const [users, setUsers] = useState([]);
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -29,7 +46,7 @@ function AdminWallet() {
   const [adjustment, setAdjustment] = useState(null);
 
   useEffect(() => {
-    if (adminInfo.role !== "super_admin") {
+    if (!isSuperAdmin) {
       setError("Only Super Admins can access wallet management.");
       setLoadingUsers(false);
       return;
@@ -37,6 +54,8 @@ function AdminWallet() {
 
     const fetchUsers = async () => {
       try {
+        setLoadingUsers(true);
+
         const response = await adminAPI.get("/admin/users", {
           params: {
             search: search.trim() || undefined,
@@ -66,7 +85,7 @@ function AdminWallet() {
     };
 
     fetchUsers();
-  }, [search, navigate]);
+  }, [search, navigate, isSuperAdmin]);
 
   const handleUserSelection = async (userId) => {
     setSelectedUserId(userId);
@@ -86,6 +105,16 @@ function AdminWallet() {
 
       setWallet(response.data.wallet || null);
     } catch (err) {
+      if (
+        err.response?.status === 401 ||
+        err.response?.status === 403
+      ) {
+        sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminInfo");
+        navigate("/admin/login", { replace: true });
+        return;
+      }
+
       setError(
         err.response?.data?.message ||
         "Unable to load user wallet."
@@ -96,13 +125,14 @@ function AdminWallet() {
   };
 
   const getBalance = () => {
-    return Number(wallet?.balances?.[
+    const balanceKey =
       assetType === "Gems"
         ? "gems"
         : assetType === "Tokens"
         ? "tokens"
-        : assetType
-    ] ?? 0);
+        : assetType;
+
+    return Number(wallet?.balances?.[balanceKey] ?? 0);
   };
 
   const handleAdjustment = async (event) => {
@@ -162,8 +192,11 @@ function AdminWallet() {
       setAmount("");
       setReason("");
 
-      // Fetch the latest wallet balance.
-      await handleUserSelection(selectedUserId);
+      // Refresh the selected user's latest wallet balance.
+      const walletResponse = await adminAPI.get(
+  `/admin/users/${selectedUserId}/details`
+);
+setWallet(walletResponse.data.wallet || null);
     } catch (err) {
       if (
         err.response?.status === 401 ||
@@ -184,76 +217,133 @@ function AdminWallet() {
     }
   };
 
-  if (adminInfo.role !== "super_admin") {
-    return (
-      <div className="container p-4">
-        <div className="alert alert-danger">
-          Access denied. Super Admin privileges are required.
-        </div>
+  const formatAmount = (value) =>
+    Number(value || 0).toLocaleString("en-IN");
 
-        <button
-          className="btn btn-outline-secondary"
-          onClick={() => navigate("/admin/dashboard")}
-        >
-          Back to Dashboard
-        </button>
+  if (!isSuperAdmin) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.accessDenied}>
+          <FiAlertCircle />
+          <h2>Access Denied</h2>
+          <p>
+            Super Admin privileges are required to access wallet
+            management.
+          </p>
+
+          <button
+            className={styles.backButton}
+            onClick={() => navigate("/admin/dashboard")}
+          >
+            <FiArrowLeft />
+            Back to Dashboard
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container-fluid p-4">
-
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className={styles.page}>
+      {/* HEADER */}
+      <header className={styles.header}>
         <div>
-          <h2 className="fw-bold">Wallet Management</h2>
-          <p className="text-muted mb-0">
+          <div className={styles.eyebrow}>
+            <FiCreditCard />
+            FINANCIAL MANAGEMENT
+          </div>
+
+          <h1>Wallet Management</h1>
+
+          <p>
             Manage user reward balances and wallet transactions.
           </p>
         </div>
 
         <button
-          className="btn btn-outline-secondary"
+          className={styles.backButton}
           onClick={() => navigate("/admin/dashboard")}
         >
+          <FiArrowLeft />
           Back to Dashboard
         </button>
-      </div>
+      </header>
 
+      {/* MESSAGES */}
       {error && (
-        <div className="alert alert-danger">
-          {error}
+        <div className={styles.errorMessage}>
+          <FiAlertCircle />
+          <span>{error}</span>
+          <button
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            ×
+          </button>
         </div>
       )}
 
       {success && (
-        <div className="alert alert-success">
-          {success}
+        <div className={styles.successMessage}>
+          <FiCheckCircle />
+          <span>{success}</span>
+          <button
+            onClick={() => setSuccess("")}
+            aria-label="Dismiss success"
+          >
+            ×
+          </button>
         </div>
       )}
 
-      {/* User Selection */}
-      <div className="card shadow-sm border-0 mb-4">
-        <div className="card-body">
-          <h5 className="fw-bold mb-3">Select User</h5>
+      {/* USER SELECTION */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiUser />
+          </div>
 
-          <input
-            type="text"
-            className="form-control mb-3"
-            placeholder="Search users by name, email or user ID..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setSelectedUserId("");
-              setWallet(null);
-            }}
-          />
+          <div>
+            <h2>Select User</h2>
+            <p>
+              Search for a registered user to view their wallet.
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.userSelection}>
+          <label htmlFor="wallet-user-search">
+            Search Users
+          </label>
+
+          <div className={styles.searchBox}>
+            <FiSearch />
+            <input
+              id="wallet-user-search"
+              type="text"
+              placeholder="Search by name, email or user ID..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setSelectedUserId("");
+                setWallet(null);
+                setAdjustment(null);
+              }}
+            />
+          </div>
+
+          <label htmlFor="wallet-user-select">
+            Choose User
+          </label>
 
           {loadingUsers ? (
-            <p>Loading users...</p>
+            <div className={styles.loadingInline}>
+              <div className={styles.spinner}></div>
+              Loading users...
+            </div>
           ) : (
             <select
-              className="form-select"
+              id="wallet-user-select"
               value={selectedUserId}
               onChange={(e) =>
                 handleUserSelection(e.target.value)
@@ -268,182 +358,244 @@ function AdminWallet() {
               ))}
             </select>
           )}
-        </div>
-      </div>
 
-      {/* Wallet Balances */}
-      {loadingWallet && (
-        <div className="card shadow-sm border-0 mb-4">
-          <div className="card-body">
-            Loading wallet information...
-          </div>
+          {!loadingUsers && users.length === 0 && (
+            <p className={styles.helperText}>
+              No users found. Try another search.
+            </p>
+          )}
         </div>
+      </section>
+
+      {/* WALLET BALANCES */}
+      {loadingWallet && (
+        <section className={styles.section}>
+          <div className={styles.loadingState}>
+            <div className={styles.spinner}></div>
+            <p>Loading wallet information...</p>
+          </div>
+        </section>
       )}
 
       {wallet && (
-        <div className="card shadow-sm border-0 mb-4">
-          <div className="card-body">
-            <h5 className="fw-bold mb-3">Current Wallet Balances</h5>
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <div className={styles.sectionIcon}>
+              <FiCreditCard />
+            </div>
 
-            <div className="row g-3">
-              {[
-                { label: "VEs", key: "VEs" },
-                { label: "SVEs", key: "SVEs" },
-                { label: "Gems", key: "gems" },
-                { label: "Tokens", key: "tokens" }
-              ].map((item) => (
-                <div className="col-md-3" key={item.key}>
-                  <div className="bg-light rounded p-3">
-                    <p className="text-muted mb-1">
-                      {item.label}
-                    </p>
-                    <h3 className="fw-bold mb-0">
-                      {wallet.balances?.[item.key] ?? 0}
-                    </h3>
-                  </div>
-                </div>
-              ))}
+            <div>
+              <h2>Current Wallet Balances</h2>
+              <p>
+                Available reward balances for the selected user.
+              </p>
             </div>
           </div>
-        </div>
+
+          <div className={styles.balanceGrid}>
+            {[
+              { label: "VEs", key: "VEs", symbol: "VE" },
+              { label: "SVEs", key: "SVEs", symbol: "SVE" },
+              { label: "Gems", key: "gems", symbol: "G" },
+              { label: "Tokens", key: "tokens", symbol: "T" }
+            ].map((item) => (
+              <div className={styles.balanceCard} key={item.key}>
+                <div className={styles.balanceTop}>
+                  <span>{item.label}</span>
+                  <span className={styles.balanceSymbol}>
+                    {item.symbol}
+                  </span>
+                </div>
+
+                <strong>
+                  {formatAmount(wallet.balances?.[item.key])}
+                </strong>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Adjustment Form */}
-      <div className="card shadow-sm border-0">
-        <div className="card-body">
-          <h5 className="fw-bold mb-3">Adjust Wallet Balance</h5>
+      {/* WALLET ADJUSTMENT */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiDollarSign />
+          </div>
 
-          <form onSubmit={handleAdjustment}>
-            <div className="row g-3">
+          <div>
+            <h2>Adjust Wallet Balance</h2>
+            <p>
+              Credit or debit reward assets with a recorded reason.
+            </p>
+          </div>
+        </div>
 
-              <div className="col-md-4">
-                <label className="form-label fw-semibold">
-                  Action
-                </label>
+        <form onSubmit={handleAdjustment}>
+          <div className={styles.formGrid}>
+            <div className={styles.formGroup}>
+              <label htmlFor="wallet-action">Action</label>
+              <select
+                id="wallet-action"
+                value={action}
+                onChange={(e) => setAction(e.target.value)}
+              >
+                <option value="credit">Credit</option>
+                <option value="debit">Debit</option>
+              </select>
+            </div>
 
-                <select
-                  className="form-select"
-                  value={action}
-                  onChange={(e) => setAction(e.target.value)}
-                >
-                  <option value="credit">Credit</option>
-                  <option value="debit">Debit</option>
-                </select>
-              </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="wallet-asset">Reward Asset</label>
+              <select
+                id="wallet-asset"
+                value={assetType}
+                onChange={(e) => setAssetType(e.target.value)}
+              >
+                <option value="VEs">VEs</option>
+                <option value="SVEs">SVEs</option>
+                <option value="Gems">Gems</option>
+                <option value="Tokens">Tokens</option>
+              </select>
+            </div>
 
-              <div className="col-md-4">
-                <label className="form-label fw-semibold">
-                  Reward Asset
-                </label>
+            <div className={styles.formGroup}>
+              <label htmlFor="wallet-amount">Amount</label>
+              <input
+                id="wallet-amount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                max="1000000000"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="Enter amount"
+              />
+            </div>
 
-                <select
-                  className="form-select"
-                  value={assetType}
-                  onChange={(e) => setAssetType(e.target.value)}
-                >
-                  <option value="VEs">VEs</option>
-                  <option value="SVEs">SVEs</option>
-                  <option value="Gems">Gems</option>
-                  <option value="Tokens">Tokens</option>
-                </select>
-              </div>
+            <div className={styles.formGroupFull}>
+              <label htmlFor="wallet-reason">
+                Reason for Adjustment
+              </label>
 
-              <div className="col-md-4">
-                <label className="form-label fw-semibold">
-                  Amount
-                </label>
+              <textarea
+                id="wallet-reason"
+                rows="4"
+                maxLength={500}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Explain why this wallet adjustment is required..."
+              />
 
-                <input
-                  type="number"
-                  className="form-control"
-                  min="0.01"
-                  step="0.01"
-                  max="1000000000"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  placeholder="Enter amount"
-                />
-              </div>
+              <span className={styles.characterCount}>
+                {reason.length}/500 characters
+              </span>
+            </div>
+          </div>
 
-              <div className="col-12">
-                <label className="form-label fw-semibold">
-                  Reason for Adjustment
-                </label>
+          {wallet && (
+            <div className={styles.currentBalance}>
+              <FiCreditCard />
+              <span>
+                Current {assetType} balance:
+                <strong>{formatAmount(getBalance())}</strong>
+              </span>
+            </div>
+          )}
 
-                <textarea
-                  className="form-control"
-                  rows="3"
-                  maxLength="500"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Explain why this wallet adjustment is required..."
-                />
-              </div>
-
-              {wallet && (
-                <div className="col-12">
-                  <p className="text-muted mb-0">
-                    Current {assetType} balance:{" "}
-                    <strong>{getBalance()}</strong>
-                  </p>
-                </div>
+          <div className={styles.formActions}>
+            <button
+              type="submit"
+              className={
+                action === "credit"
+                  ? styles.creditButton
+                  : styles.debitButton
+              }
+              disabled={
+                submitting ||
+                loadingWallet ||
+                !wallet ||
+                !selectedUserId
+              }
+            >
+              {submitting ? (
+                <>
+                  <span className={styles.buttonSpinner}></span>
+                  Processing...
+                </>
+              ) : action === "credit" ? (
+                <>
+                  <FiPlusCircle />
+                  Credit Wallet
+                </>
+              ) : (
+                <>
+                  <FiMinusCircle />
+                  Debit Wallet
+                </>
               )}
-
-              <div className="col-12">
-                <button
-                  type="submit"
-                  className={`btn ${
-                    action === "credit"
-                      ? "btn-success"
-                      : "btn-danger"
-                  }`}
-                  disabled={
-                    submitting ||
-                    loadingWallet ||
-                    !wallet ||
-                    !selectedUserId
-                  }
-                >
-                  {submitting
-                    ? "Processing..."
-                    : `${action === "credit" ? "Credit" : "Debit"} Wallet`}
-                </button>
-              </div>
-
-            </div>
-          </form>
-        </div>
-      </div>
-
-      {/* Adjustment Result */}
-      {adjustment && (
-        <div className="card shadow-sm border-0 mt-4">
-          <div className="card-body">
-            <h5 className="fw-bold">Adjustment Result</h5>
-
-            <p>
-              Transaction ID: {adjustment.transactionId}
-            </p>
-
-            <p>
-              Previous Balance: {adjustment.previousBalance}
-            </p>
-
-            <p>
-              New Balance: {adjustment.newBalance}
-            </p>
-
-            <p>
-              Amount: {adjustment.amount} {adjustment.assetType}
-            </p>
-
-            <p>
-              Action: {adjustment.action}
-            </p>
+            </button>
           </div>
-        </div>
+        </form>
+      </section>
+
+      {/* ADJUSTMENT RESULT */}
+      {adjustment && (
+        <section className={styles.resultCard}>
+          <div className={styles.resultHeading}>
+            <FiCheckCircle />
+            <div>
+              <h2>Adjustment Result</h2>
+              <p>{success || "Wallet adjustment completed."}</p>
+            </div>
+          </div>
+
+          <div className={styles.resultGrid}>
+            <div>
+              <span>Transaction ID</span>
+              <strong className={styles.breakText}>
+                {adjustment.transactionId}
+              </strong>
+            </div>
+
+            <div>
+              <span>Previous Balance</span>
+              <strong>
+                {formatAmount(adjustment.previousBalance)}
+              </strong>
+            </div>
+
+            <div>
+              <span>New Balance</span>
+              <strong>
+                {formatAmount(adjustment.newBalance)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Adjustment Amount</span>
+              <strong>
+                {formatAmount(adjustment.amount)}{" "}
+                {adjustment.assetType}
+              </strong>
+            </div>
+
+            <div>
+              <span>Action</span>
+              <strong className={styles.resultAction}>
+                {adjustment.action}
+              </strong>
+            </div>
+          </div>
+        </section>
       )}
 
+      {!wallet && !loadingWallet && (
+        <div className={styles.selectPrompt}>
+          <FiCreditCard />
+          <p>Select a user to view their wallet balances.</p>
+        </div>
+      )}
     </div>
   );
 }

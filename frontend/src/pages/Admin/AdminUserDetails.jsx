@@ -1,7 +1,24 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+  FiArrowLeft,
+  FiUser,
+  FiCreditCard,
+  FiTrendingUp,
+  FiUsers,
+  FiClock,
+  FiActivity,
+  FiPhone,
+  FiCalendar,
+  FiMail,
+  FiHash,
+  FiGift,
+  FiAlertCircle
+} from "react-icons/fi";
+
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminUserDetails.module.css";
 
 const AdminUserDetails = () => {
   const { userId } = useParams();
@@ -62,56 +79,64 @@ const AdminUserDetails = () => {
 
   const getStatusClass = (status) => {
     const classes = {
-      active: "bg-success",
-      inactive: "bg-secondary",
-      suspended: "bg-danger",
-      pending: "bg-warning text-dark",
-      successful: "bg-success",
-      rejected: "bg-danger",
-      approved: "bg-primary",
-      completed: "bg-success",
-      failed: "bg-danger"
+      active: styles.active,
+      inactive: styles.inactive,
+      suspended: styles.suspended,
+      pending: styles.pending,
+      successful: styles.successful,
+      rejected: styles.rejected,
+      approved: styles.approved,
+      completed: styles.completed,
+      failed: styles.failed
     };
 
-    return classes[status?.toLowerCase()] || "bg-secondary";
+    return classes[status?.toLowerCase()] || styles.unknown;
   };
 
   if (loading) {
     return (
-      <div className="container-fluid py-5 text-center">
-        <div className="spinner-border text-primary" role="status" />
-        <p className="mt-3">Loading user details...</p>
+      <div className={styles.page}>
+        <div className={styles.loadingState}>
+          <div className={styles.spinner}></div>
+          <p>Loading user details...</p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="container-fluid py-4">
+      <div className={styles.page}>
         <button
-          className="btn btn-outline-secondary mb-3"
+          className={styles.backButton}
           onClick={() => navigate("/admin/users")}
         >
-          ← Back to Users
+          <FiArrowLeft />
+          Back to Users
         </button>
 
-        <div className="alert alert-danger">{error}</div>
+        <div className={styles.errorState}>
+          <FiAlertCircle />
+          <span>{error}</span>
+        </div>
       </div>
     );
   }
 
   if (!details?.user) {
     return (
-      <div className="container-fluid py-4">
+      <div className={styles.page}>
         <button
-          className="btn btn-outline-secondary mb-3"
+          className={styles.backButton}
           onClick={() => navigate("/admin/users")}
         >
-          ← Back to Users
+          <FiArrowLeft />
+          Back to Users
         </button>
 
-        <div className="alert alert-warning">
-          User details not found.
+        <div className={styles.emptyState}>
+          <FiUser />
+          <h3>User details not found</h3>
         </div>
       </div>
     );
@@ -149,227 +174,254 @@ const AdminUserDetails = () => {
   const reserved = wallet?.reservedBalances || {};
   const referralStats = referrals?.stats || {};
 
-  return (
-    <div className="container-fluid py-4">
+  const walletItems = [
+    { label: "VE Balance", value: balances.VEs, symbol: "VE" },
+    { label: "SVE Balance", value: balances.SVEs, symbol: "SVE" },
+    { label: "Gems", value: balances.gems, symbol: "G" },
+    { label: "Tokens", value: balances.tokens, symbol: "T" }
+  ];
 
-      {/* Header */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  const referralItems = [
+    { label: "Total", value: referralStats.total },
+    { label: "Successful", value: referralStats.successful },
+    { label: "Pending", value: referralStats.pending },
+    { label: "Rejected", value: referralStats.rejected }
+  ];
+
+  const getInitial = (name) =>
+    (name || "U").charAt(0).toUpperCase();
+
+  return (
+    <div className={styles.page}>
+      {/* PAGE HEADER */}
+      <header className={styles.pageHeader}>
         <div>
-          <h3 className="fw-bold mb-1">User Details</h3>
-          <p className="text-muted mb-0">
-            View complete user account information
-          </p>
+          <div className={styles.eyebrow}>
+            <FiUser />
+            USER MANAGEMENT
+          </div>
+          <h1>User Details</h1>
+          <p>Complete account information and user activity overview.</p>
         </div>
 
         <button
-          className="btn btn-outline-secondary"
+          className={styles.backButton}
           onClick={() => navigate("/admin/users")}
         >
-          ← Back to Users
+          <FiArrowLeft />
+          Back to Users
         </button>
-      </div>
+      </header>
 
-      {/* Profile Information */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <div className="d-flex flex-wrap justify-content-between align-items-start gap-3">
-            <div>
-              <h4 className="fw-bold mb-1">{user.fullName}</h4>
-              <p className="text-muted mb-1">{user.email}</p>
-              <p className="text-muted mb-0">
-                User ID: {user.userId}
-              </p>
+      {/* PROFILE CARD */}
+      <section className={styles.profileCard}>
+        <div className={styles.profileTop}>
+          <div className={styles.profileIdentity}>
+            <div className={styles.profileAvatar}>
+              {getInitial(user.fullName)}
             </div>
 
-            <span
-              className={`badge ${getStatusClass(
-                user.accountStatus
-              )} px-3 py-2`}
-            >
-              {user.accountStatus}
-            </span>
+            <div className={styles.profileName}>
+              <h2>{user.fullName}</h2>
+              <p>{user.email}</p>
+              <span className={styles.userId}>
+                <FiHash />
+                {user.userId}
+              </span>
+            </div>
           </div>
 
-          <hr />
+          <span
+            className={`${styles.statusBadge} ${getStatusClass(
+              user.accountStatus
+            )}`}
+          >
+            <span className={styles.statusDot}></span>
+            {user.accountStatus}
+          </span>
+        </div>
 
-          <div className="row g-3">
-            <div className="col-md-4">
-              <small className="text-muted">Phone</small>
-              <p className="fw-semibold mb-0">
-                {user.phone || "Not provided"}
-              </p>
+        <div className={styles.profileDivider}></div>
+
+        <div className={styles.profileInfoGrid}>
+          <div className={styles.infoItem}>
+            <FiPhone />
+            <div>
+              <span>Phone Number</span>
+              <strong>{user.phone || "Not provided"}</strong>
             </div>
+          </div>
 
-            <div className="col-md-4">
-              <small className="text-muted">Referral Code</small>
-              <p className="fw-semibold mb-0">
-                {user.referralCode || "—"}
-              </p>
+          <div className={styles.infoItem}>
+            <FiGift />
+            <div>
+              <span>Referral Code</span>
+              <strong>{user.referralCode || "—"}</strong>
             </div>
+          </div>
 
-            <div className="col-md-4">
-              <small className="text-muted">Joined Date</small>
-              <p className="fw-semibold mb-0">
-                {formatDate(user.createdAt)}
-              </p>
+          <div className={styles.infoItem}>
+            <FiCalendar />
+            <div>
+              <span>Joined Date</span>
+              <strong>{formatDate(user.createdAt)}</strong>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Wallet Balances */}
-      <h5 className="fw-bold mb-3">Wallet Overview</h5>
-
-      <div className="row g-3 mb-4">
-        {[
-          { label: "VE Balance", value: balances.VEs },
-          { label: "SVE Balance", value: balances.SVEs },
-          { label: "Gems", value: balances.gems },
-          { label: "Tokens", value: balances.tokens }
-        ].map((item) => (
-          <div className="col-6 col-md-3" key={item.label}>
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <p className="text-muted mb-2">{item.label}</p>
-                <h4 className="fw-bold mb-0">
-                  {formatAmount(item.value)}
-                </h4>
-              </div>
-            </div>
+      {/* WALLET OVERVIEW */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiCreditCard />
           </div>
-        ))}
-      </div>
+          <div>
+            <h2>Wallet Overview</h2>
+            <p>Current reward balances for this account.</p>
+          </div>
+        </div>
 
-      {/* Reserved Balances */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body">
-          <h6 className="fw-bold mb-3">Reserved Balances</h6>
+        <div className={styles.walletGrid}>
+          {walletItems.map((item) => (
+            <div className={styles.walletCard} key={item.label}>
+              <div className={styles.walletCardTop}>
+                <span>{item.label}</span>
+                <span className={styles.walletSymbol}>
+                  {item.symbol}
+                </span>
+              </div>
+              <strong>{formatAmount(item.value)}</strong>
+            </div>
+          ))}
+        </div>
 
-          <div className="row">
-            <div className="col-md-6">
-              <span className="text-muted">Reserved VEs: </span>
+        <div className={styles.reservedCard}>
+          <h3>Reserved Balances</h3>
+          <div className={styles.reservedGrid}>
+            <div>
+              <span>Reserved VEs</span>
               <strong>{formatAmount(reserved.VEs)}</strong>
             </div>
-
-            <div className="col-md-6">
-              <span className="text-muted">Reserved SVEs: </span>
+            <div>
+              <span>Reserved SVEs</span>
               <strong>{formatAmount(reserved.SVEs)}</strong>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Level Progress */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <h5 className="fw-bold mb-3">Level Progression</h5>
+      {/* LEVEL PROGRESSION */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiTrendingUp />
+          </div>
+          <div>
+            <h2>Level Progression</h2>
+            <p>Current experience points and level progress.</p>
+          </div>
+        </div>
 
-          <div className="d-flex justify-content-between flex-wrap gap-2 mb-2">
+        <div className={styles.levelCard}>
+          <div className={styles.levelTop}>
             <div>
-              <small className="text-muted">Current Level</small>
-              <h5 className="fw-bold mb-0">
-                {currentLevel?.levelName || "Not assigned"}
-              </h5>
+              <span>Current Level</span>
+              <h3>{currentLevel?.levelName || "Not assigned"}</h3>
             </div>
 
-            <div className="text-end">
-              <small className="text-muted">Current XP</small>
-              <h5 className="fw-bold mb-0">
-                {formatAmount(currentXP)} XP
-              </h5>
+            <div className={styles.xpDisplay}>
+              <span>Current XP</span>
+              <h3>{formatAmount(currentXP)} XP</h3>
             </div>
           </div>
 
-          <div
-            className="progress my-3"
-            style={{ height: "12px" }}
-          >
+          <div className={styles.progressTrack}>
             <div
-              className="progress-bar"
-              role="progressbar"
+              className={styles.progressFill}
               style={{ width: `${progressPercentage}%` }}
+              role="progressbar"
               aria-valuenow={progressPercentage}
               aria-valuemin="0"
               aria-valuemax="100"
             />
           </div>
 
-          <div className="d-flex justify-content-between flex-wrap gap-2">
-            <small className="text-muted">
+          <div className={styles.progressInfo}>
+            <span>
               {nextLevel
                 ? `Next: ${nextLevel.levelName}`
                 : "Highest configured level"}
-            </small>
+            </span>
 
-            <small className="text-muted">
+            <span>
               {nextLevel
                 ? `${formatAmount(
                     progression?.xpToNextLevel
                   )} XP remaining`
                 : "Maximum level reached"}
-            </small>
+            </span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Referral Overview */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <h5 className="fw-bold mb-3">Referral Overview</h5>
-
-          <div className="row g-3 mb-4">
-            {[
-              { label: "Total", value: referralStats.total },
-              { label: "Successful", value: referralStats.successful },
-              { label: "Pending", value: referralStats.pending },
-              { label: "Rejected", value: referralStats.rejected }
-            ].map((item) => (
-              <div className="col-6 col-md-3" key={item.label}>
-                <div className="bg-light rounded p-3">
-                  <small className="text-muted">{item.label}</small>
-                  <h4 className="fw-bold mb-0">
-                    {formatAmount(item.value)}
-                  </h4>
-                </div>
-              </div>
-            ))}
+      {/* REFERRAL OVERVIEW */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiUsers />
           </div>
+          <div>
+            <h2>Referral Overview</h2>
+            <p>Referral statistics and referral relationships.</p>
+          </div>
+        </div>
 
-          <h6 className="fw-bold">Referred By</h6>
+        <div className={styles.referralGrid}>
+          {referralItems.map((item) => (
+            <div className={styles.referralCard} key={item.label}>
+              <span>{item.label}</span>
+              <strong>{formatAmount(item.value)}</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.subSection}>
+          <h3>Referred By</h3>
 
           {referrals?.referredBy ? (
-            <div className="bg-light rounded p-3">
-              <p className="mb-1">
+            <div className={styles.referredCard}>
+              <div>
                 <strong>
                   {referrals.referredBy.referrer?.fullName || "—"}
                 </strong>
-              </p>
-              <small className="text-muted">
-                Referral Code: {referrals.referredBy.referralCodeUsed}
-              </small>
-              <div className="mt-2">
-                <span
-                  className={`badge ${getStatusClass(
-                    referrals.referredBy.status
-                  )}`}
-                >
-                  {referrals.referredBy.status}
+                <span>
+                  Referral Code:{" "}
+                  {referrals.referredBy.referralCodeUsed || "—"}
                 </span>
               </div>
+
+              <span
+                className={`${styles.statusBadge} ${getStatusClass(
+                  referrals.referredBy.status
+                )}`}
+              >
+                {referrals.referredBy.status}
+              </span>
             </div>
           ) : (
-            <p className="text-muted mb-0">
+            <p className={styles.noData}>
               No referral information available.
             </p>
           )}
+        </div>
 
-          <hr />
-
-          <h6 className="fw-bold">Referrals Made</h6>
+        <div className={styles.subSection}>
+          <h3>Referrals Made</h3>
 
           {referrals?.made?.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
+            <div className={styles.tableWrapper}>
+              <table className={styles.dataTable}>
                 <thead>
                   <tr>
                     <th>Referred User</th>
@@ -381,15 +433,11 @@ const AdminUserDetails = () => {
                 <tbody>
                   {referrals.made.map((referral) => (
                     <tr key={referral._id}>
-                      <td>
-                        {referral.referredUser?.fullName || "—"}
-                      </td>
-                      <td>
-                        {referral.referredUser?.email || "—"}
-                      </td>
+                      <td>{referral.referredUser?.fullName || "—"}</td>
+                      <td>{referral.referredUser?.email || "—"}</td>
                       <td>
                         <span
-                          className={`badge ${getStatusClass(
+                          className={`${styles.statusBadge} ${getStatusClass(
                             referral.status
                           )}`}
                         >
@@ -403,109 +451,120 @@ const AdminUserDetails = () => {
               </table>
             </div>
           ) : (
-            <p className="text-muted mb-0">
+            <p className={styles.noData}>
               No referrals made by this user.
             </p>
           )}
         </div>
-      </div>
+      </section>
 
-      {/* Withdrawal History */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <h5 className="fw-bold mb-3">Withdrawal History</h5>
-
-          {withdrawals?.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Asset</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Requested Date</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {withdrawals.map((withdrawal) => (
-                    <tr key={withdrawal._id}>
-                      <td>{withdrawal.assetType}</td>
-                      <td>{formatAmount(withdrawal.amount)}</td>
-                      <td>
-                        <span
-                          className={`badge ${getStatusClass(
-                            withdrawal.status
-                          )}`}
-                        >
-                          {withdrawal.status}
-                        </span>
-                      </td>
-                      <td>{formatDate(withdrawal.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-muted mb-0">
-              No withdrawal records available.
-            </p>
-          )}
+      {/* WITHDRAWAL HISTORY */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiClock />
+          </div>
+          <div>
+            <h2>Withdrawal History</h2>
+            <p>Previous withdrawal requests for this user.</p>
+          </div>
         </div>
-      </div>
 
-      {/* Recent Activity */}
-      <div className="card border-0 shadow-sm mb-4">
-        <div className="card-body p-4">
-          <h5 className="fw-bold mb-3">Recent Activity</h5>
-
-          {recentActivities?.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Activity</th>
-                    <th>Type</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Date</th>
+        {withdrawals?.length > 0 ? (
+          <div className={styles.tableWrapper}>
+            <table className={styles.dataTable}>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Requested Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {withdrawals.map((withdrawal) => (
+                  <tr key={withdrawal._id}>
+                    <td>{withdrawal.assetType}</td>
+                    <td>{formatAmount(withdrawal.amount)}</td>
+                    <td>
+                      <span
+                        className={`${styles.statusBadge} ${getStatusClass(
+                          withdrawal.status
+                        )}`}
+                      >
+                        {withdrawal.status}
+                      </span>
+                    </td>
+                    <td>{formatDate(withdrawal.createdAt)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {recentActivities.map((activity) => (
-                    <tr key={activity._id}>
-                      <td>{activity.description}</td>
-                      <td>{activity.activityType}</td>
-                      <td>
-                        {activity.amount != null
-                          ? `${formatAmount(activity.amount)} ${
-                              activity.assetType || ""
-                            }`
-                          : "—"}
-                      </td>
-                      <td>
-                        <span
-                          className={`badge ${getStatusClass(
-                            activity.status
-                          )}`}
-                        >
-                          {activity.status}
-                        </span>
-                      </td>
-                      <td>{formatDate(activity.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="text-muted mb-0">
-              No recent activities available.
-            </p>
-          )}
-        </div>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className={styles.noData}>
+            No withdrawal records available.
+          </p>
+        )}
+      </section>
 
+      {/* RECENT ACTIVITY */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div className={styles.sectionIcon}>
+            <FiActivity />
+          </div>
+          <div>
+            <h2>Recent Activity</h2>
+            <p>Latest recorded actions and transactions.</p>
+          </div>
+        </div>
+
+        {recentActivities?.length > 0 ? (
+          <div className={styles.tableWrapper}>
+            <table className={styles.dataTable}>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentActivities.map((activity) => (
+                  <tr key={activity._id}>
+                    <td>{activity.description}</td>
+                    <td>{activity.activityType}</td>
+                    <td>
+                      {activity.amount != null
+                        ? `${formatAmount(activity.amount)} ${
+                            activity.assetType || ""
+                          }`
+                        : "—"}
+                    </td>
+                    <td>
+                      <span
+                        className={`${styles.statusBadge} ${getStatusClass(
+                          activity.status
+                        )}`}
+                      >
+                        {activity.status || "—"}
+                      </span>
+                    </td>
+                    <td>{formatDate(activity.createdAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className={styles.noData}>
+            No recent activities available.
+          </p>
+        )}
+      </section>
     </div>
   );
 };

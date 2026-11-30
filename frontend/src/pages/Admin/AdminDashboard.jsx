@@ -1,7 +1,27 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FiUsers,
+  FiUserCheck,
+  FiUserX,
+  FiShare2,
+  FiClock,
+  FiCheckCircle,
+  FiXCircle,
+  FiCreditCard,
+  FiDollarSign,
+  FiGrid,
+  FiGift,
+  FiAward,
+  FiActivity,
+  FiLogOut,
+  FiShield,
+  FiRefreshCw
+} from "react-icons/fi";
+
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminDashboard.module.css";
 
 function AdminDashboard({ onLogout }) {
   const navigate = useNavigate();
@@ -48,248 +68,287 @@ function AdminDashboard({ onLogout }) {
     navigate("/admin/login", { replace: true });
   };
 
-  const StatCard = ({ title, value, description }) => (
-    <div className="col-md-4 col-lg-3 mb-3">
-      <div className="card shadow-sm p-3 h-100">
-        <h6 className="text-muted">{title}</h6>
-        <h2 className="fw-bold mb-1">
-          {loading ? "..." : value ?? 0}
-        </h2>
-        <small className="text-muted">{description}</small>
-      </div>
-    </div>
-  );
+  const statistics = [
+    {
+      title: "Total Users",
+      value: stats?.users?.total,
+      description: "All registered users",
+      icon: FiUsers,
+      color: "blue"
+    },
+    {
+      title: "Active Users",
+      value: stats?.users?.active,
+      description: "Currently active accounts",
+      icon: FiUserCheck,
+      color: "green"
+    },
+    {
+      title: "Suspended Users",
+      value: stats?.users?.suspended,
+      description: "Suspended accounts",
+      icon: FiUserX,
+      color: "red"
+    },
+    {
+      title: "Total Referrals",
+      value: stats?.referrals?.total,
+      description: "All referral records",
+      icon: FiShare2,
+      color: "purple"
+    },
+    {
+      title: "Pending Referrals",
+      value: stats?.referrals?.pending,
+      description: "Awaiting review",
+      icon: FiClock,
+      color: "orange"
+    },
+    {
+      title: "Successful Referrals",
+      value: stats?.referrals?.successful,
+      description: "Qualified referrals",
+      icon: FiCheckCircle,
+      color: "green"
+    },
+    {
+      title: "Rejected Referrals",
+      value: stats?.referrals?.rejected,
+      description: "Rejected referral records",
+      icon: FiXCircle,
+      color: "red"
+    },
+    {
+      title: "Pending Withdrawals",
+      value: stats?.withdrawals?.pending,
+      description: "Awaiting admin review",
+      icon: FiClock,
+      color: "orange"
+    },
+    {
+      title: "Approved Withdrawals",
+      value: stats?.withdrawals?.approved,
+      description: "Approved requests",
+      icon: FiCreditCard,
+      color: "blue"
+    },
+    {
+      title: "Completed Withdrawals",
+      value: stats?.withdrawals?.completed,
+      description: "Completed requests",
+      icon: FiDollarSign,
+      color: "green"
+    }
+  ];
+
+  const managementItems = [
+    {
+      title: "User Management",
+      description: "View, search and manage registered users.",
+      icon: FiUsers,
+      target: "/admin/users",
+      color: "blue",
+      action: "Manage Users"
+    },
+    {
+      title: "Referral Management",
+      description: "View, search and manage user referrals.",
+      icon: FiShare2,
+      target: "/admin/referrals",
+      color: "purple",
+      action: "Manage Referrals"
+    },
+    {
+      title: "Withdrawal Management",
+      description: "Review, approve, reject and complete withdrawal requests.",
+      icon: FiCreditCard,
+      target: "/admin/withdrawals",
+      color: "orange",
+      action: "Manage Withdrawals"
+    },
+    {
+      title: "Wallet Management",
+      description: "Credit or debit user reward balances with audit tracking.",
+      icon: FiDollarSign,
+      target: "/admin/wallet",
+      color: "green",
+      action: "Manage Wallet"
+    },
+    {
+      title: "Level Configuration",
+      description: "Manage user levels and XP requirements.",
+      icon: FiGrid,
+      target: "/admin/levels",
+      color: "blue",
+      action: "Manage Levels"
+    },
+    {
+      title: "Achievement Management",
+      description: "Create and manage user achievements.",
+      icon: FiAward,
+      target: "/admin/achievements",
+      color: "purple",
+      action: "Manage Achievements"
+    },
+    {
+      title: "Activity & Audit Logs",
+      description: "Monitor admin actions and user activity records.",
+      icon: FiActivity,
+      target: "/admin/logs",
+      color: "orange",
+      action: "View Logs"
+    }
+  ];
 
   return (
-    <div className="container-fluid p-4">
-      {/* Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className={styles.dashboard}>
+      {/* HEADER */}
+      <header className={styles.header}>
         <div>
-          <h2>VELOop Admin Dashboard</h2>
-          <p className="text-muted mb-0">
-            Welcome, {adminInfo.fullName || "Admin"}
-          </p>
+          <div className={styles.eyebrow}>
+            <FiShield /> ADMIN CONTROL CENTER
+          </div>
+
+          <h1>Dashboard Overview</h1>
+
+          <p>Monitor and manage your VELOop Rewards platform.</p>
         </div>
 
-        <button className="btn btn-danger" onClick={handleLogout}>
-          Logout
-        </button>
-      </div>
+        <div className={styles.headerActions}>
+          <div className={styles.adminProfile}>
+            <div className={styles.avatar}>
+              {(adminInfo.fullName || "A").charAt(0).toUpperCase()}
+            </div>
 
-      {/* Admin Information */}
-      <div className="card shadow-sm p-4 mb-4">
-        <h5>Admin Information</h5>
+            <div>
+              <strong>{adminInfo.fullName || "Admin"}</strong>
+              <span>{adminInfo.role || "Administrator"}</span>
+            </div>
+          </div>
 
-        <p className="mb-1">
-          <strong>Name:</strong> {adminInfo.fullName || "-"}
-        </p>
+          <button
+            className={styles.logoutButton}
+            onClick={handleLogout}
+          >
+            <FiLogOut />
+            Logout
+          </button>
+        </div>
+      </header>
 
-        <p className="mb-1">
-          <strong>Email:</strong> {adminInfo.email || "-"}
-        </p>
+      {/* ADMIN INFORMATION */}
+      <section className={styles.adminInfo}>
+        <div className={styles.infoIcon}>
+          <FiShield />
+        </div>
 
-        <p className="mb-0">
-          <strong>Role:</strong> {adminInfo.role || "-"}
-        </p>
-      </div>
+        <div className={styles.infoDetails}>
+          <span>Signed in as administrator</span>
+          <strong>{adminInfo.fullName || "Admin"}</strong>
+          <p>{adminInfo.email || "-"}</p>
+        </div>
 
-      {/* Error */}
+        <div className={styles.roleBadge}>
+          {adminInfo.role || "Admin"}
+        </div>
+      </section>
+
+      {/* ERROR */}
       {error && (
-        <div className="alert alert-danger">{error}</div>
+        <div className={styles.errorMessage}>
+          {error}
+        </div>
       )}
 
-      {/* Dashboard Statistics */}
-      <h4 className="mb-3">Dashboard Statistics</h4>
+      {/* STATISTICS */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div>
+            <span className={styles.sectionEyebrow}>PLATFORM INSIGHTS</span>
+            <h2>Dashboard Statistics</h2>
+            <p>Overview of users, referrals and withdrawals.</p>
+          </div>
 
-      {loading && (
-        <p className="text-muted">Loading dashboard statistics...</p>
-      )}
+          <button
+            className={styles.refreshButton}
+            onClick={() => window.location.reload()}
+            title="Refresh dashboard"
+          >
+            <FiRefreshCw />
+            Refresh
+          </button>
+        </div>
 
-      <div className="row">
-        <StatCard
-          title="Total Users"
-          value={stats?.users?.total}
-          description="All registered users"
-        />
+        <div className={styles.statsGrid}>
+          {statistics.map((item) => {
+            const Icon = item.icon;
 
-        <StatCard
-          title="Active Users"
-          value={stats?.users?.active}
-          description="Currently active accounts"
-        />
+            return (
+              <article className={styles.statCard} key={item.title}>
+                <div className={styles.statTop}>
+                  <span>{item.title}</span>
 
-        <StatCard
-          title="Suspended Users"
-          value={stats?.users?.suspended}
-          description="Suspended accounts"
-        />
+                  <div className={`${styles.statIcon} ${styles[item.color]}`}>
+                    <Icon />
+                  </div>
+                </div>
 
-        <StatCard
-          title="Total Referrals"
-          value={stats?.referrals?.total}
-          description="All referral records"
-        />
+                <h3>
+                  {loading ? "..." : item.value ?? 0}
+                </h3>
 
-        <StatCard
-          title="Pending Referrals"
-          value={stats?.referrals?.pending}
-          description="Awaiting review"
-        />
+                <p>{item.description}</p>
+              </article>
+            );
+          })}
+        </div>
 
-        <StatCard
-          title="Successful Referrals"
-          value={stats?.referrals?.successful}
-          description="Qualified referrals"
-        />
+        {loading && (
+          <p className={styles.loadingText}>
+            Loading dashboard statistics...
+          </p>
+        )}
+      </section>
 
-        <StatCard
-          title="Rejected Referrals"
-          value={stats?.referrals?.rejected}
-          description="Rejected referral records"
-        />
-
-        <StatCard
-          title="Pending Withdrawals"
-          value={stats?.withdrawals?.pending}
-          description="Awaiting admin review"
-        />
-
-        <StatCard
-          title="Approved Withdrawals"
-          value={stats?.withdrawals?.approved}
-          description="Approved requests"
-        />
-
-        <StatCard
-          title="Completed Withdrawals"
-          value={stats?.withdrawals?.completed}
-          description="Completed requests"
-        />
-      </div>
-
-      {/* Management */}
-      <h4 className="mb-3 mt-3">Management</h4>
-
-      <div className="row">
-        {/* User Management */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>User Management</h5>
-            <p className="text-muted">
-              View, search and manage registered users.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/users")}
-            >
-              Manage Users
-            </button>
+      {/* MANAGEMENT */}
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <div>
+            <span className={styles.sectionEyebrow}>ADMIN TOOLS</span>
+            <h2>Management Center</h2>
+            <p>Access and manage platform operations.</p>
           </div>
         </div>
 
-        {/* Referral Management */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Referral Management</h5>
-            <p className="text-muted">
-              View, search and manage user referrals.
-            </p>
+        <div className={styles.managementGrid}>
+          {managementItems.map((item) => {
+            const Icon = item.icon;
 
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/referrals")}
-            >
-              Manage Referrals
-            </button>
-          </div>
+            return (
+              <article className={styles.managementCard} key={item.title}>
+                <div className={`${styles.managementIcon} ${styles[item.color]}`}>
+                  <Icon />
+                </div>
+
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+
+                <button
+                  onClick={() => navigate(item.target)}
+                  className={styles.managementButton}
+                >
+                  {item.action}
+                  <span>→</span>
+                </button>
+              </article>
+            );
+          })}
         </div>
+      </section>
 
-        {/* Withdrawal Management */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Withdrawal Management</h5>
-            <p className="text-muted">
-              Review, approve, reject and complete withdrawal requests.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/withdrawals")}
-            >
-              Manage Withdrawals
-            </button>
-          </div>
-        </div>
-
-        {/* Wallet Management */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Wallet Management</h5>
-            <p className="text-muted">
-              Credit or debit user reward balances with audit tracking.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/wallet")}
-            >
-              Manage Wallet
-            </button>
-          </div>
-        </div>
-
-        {/* Level Configuration */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Level Configuration</h5>
-            <p className="text-muted">
-              Create, edit, activate and deactivate user levels and XP requirements.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/levels")}
-            >
-              Manage Levels
-            </button>
-          </div>
-        </div>
-
-        {/* Achievement Management */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Achievement Management</h5>
-            <p className="text-muted">
-              Create, edit, activate and deactivate user achievements.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/achievements")}
-            >
-              Manage Achievements
-            </button>
-          </div>
-        </div>
-
-        {/* Activity & Audit Logs */}
-        <div className="col-md-4 mb-3">
-          <div className="card shadow-sm p-3 h-100">
-            <h5>Activity & Audit Logs</h5>
-            <p className="text-muted">
-              Monitor admin actions, user activities and audit records.
-            </p>
-
-            <button
-              className="btn btn-primary"
-              onClick={() => navigate("/admin/logs")}
-            >
-              View Logs
-            </button>
-          </div>
-        </div>
-      </div>
+      <footer className={styles.footer}>
+        VELOop Rewards · Administration Panel
+      </footer>
     </div>
   );
 }

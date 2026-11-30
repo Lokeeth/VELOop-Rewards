@@ -1,6 +1,18 @@
 
 import { useEffect, useState } from "react";
+import {
+  FiAward,
+  FiPlus,
+  FiEdit2,
+  FiPower,
+  FiRefreshCw,
+  FiCheckCircle,
+  FiXCircle,
+  FiX,
+  FiLayers
+} from "react-icons/fi";
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminAchievements.module.css";
 
 const initialForm = {
   name: "",
@@ -67,6 +79,13 @@ function AdminAchievements() {
     setError("");
     setMessage("");
     setShowForm(true);
+  };
+
+  const closeForm = () => {
+    if (saving) return;
+    setShowForm(false);
+    setEditingId(null);
+    setForm(initialForm);
   };
 
   const handleSubmit = async (e) => {
@@ -136,238 +155,354 @@ function AdminAchievements() {
       await fetchAchievements();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Failed to update achievement status."
+        err.response?.data?.message ||
+        "Failed to update achievement status."
       );
     }
   };
 
-  const closeForm = () => {
-    setShowForm(false);
-    setEditingId(null);
-    setForm(initialForm);
-    setError("");
-  };
+  const activeCount = achievements.filter(
+    (achievement) => achievement.isActive
+  ).length;
+
+  const inactiveCount = achievements.length - activeCount;
 
   return (
-    <div className="container-fluid py-4">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div className={styles.page}>
+      <div className={styles.header}>
         <div>
-          <h2 className="fw-bold mb-1">Achievement Management</h2>
-          <p className="text-muted mb-0">
-            Create, update and manage user achievements.
-          </p>
+          <div className={styles.eyebrow}>
+            <FiLayers />
+            ADMIN MANAGEMENT
+          </div>
+          <h1>Achievement Management</h1>
+          <p>Create, update and manage user achievements.</p>
         </div>
 
-        <button className="btn btn-primary" onClick={openCreateForm}>
-          + Add Achievement
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            className={styles.refreshButton}
+            onClick={fetchAchievements}
+            disabled={loading}
+          >
+            <FiRefreshCw className={loading ? styles.spinning : ""} />
+            Refresh
+          </button>
+
+          <button
+            className={styles.addButton}
+            onClick={openCreateForm}
+          >
+            <FiPlus />
+            Add Achievement
+          </button>
+        </div>
       </div>
 
       {message && (
-        <div className="alert alert-success">{message}</div>
+        <div className={styles.successMessage}>
+          <FiCheckCircle />
+          {message}
+          <button
+            onClick={() => setMessage("")}
+            aria-label="Dismiss message"
+          >
+            <FiX />
+          </button>
+        </div>
       )}
 
       {error && (
-        <div className="alert alert-danger">{error}</div>
-      )}
-
-      {showForm && (
-        <div className="card shadow-sm mb-4">
-          <div className="card-header bg-white py-3">
-            <h5 className="mb-0">
-              {editingId ? "Edit Achievement" : "Create Achievement"}
-            </h5>
-          </div>
-
-          <div className="card-body">
-            <form onSubmit={handleSubmit}>
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label">Achievement Name *</label>
-                  <input
-                    className="form-control"
-                    name="name"
-                    value={form.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Required XP *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    className="form-control"
-                    name="requiredXP"
-                    value={form.requiredXP}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label">Description *</label>
-                  <textarea
-                    className="form-control"
-                    name="description"
-                    rows="2"
-                    value={form.description}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label">Unlock Requirements *</label>
-                  <textarea
-                    className="form-control"
-                    name="unlockRequirements"
-                    rows="2"
-                    value={form.unlockRequirements}
-                    onChange={handleChange}
-                    placeholder="Describe what the user must do to unlock this achievement."
-                    required
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label">Badge Image URL</label>
-                  <input
-                    className="form-control"
-                    name="badgeImage"
-                    value={form.badgeImage}
-                    onChange={handleChange}
-                    placeholder="Optional image URL"
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label">Reason for Change *</label>
-                  <textarea
-                    className="form-control"
-                    name="reason"
-                    rows="2"
-                    value={form.reason}
-                    onChange={handleChange}
-                    placeholder="Reason for creating or updating this achievement"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="d-flex gap-2 mt-4">
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                    ? "Update Achievement"
-                    : "Create Achievement"}
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={closeForm}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
+        <div className={styles.errorMessage}>
+          <FiXCircle />
+          {error}
+          <button
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
+            <FiX />
+          </button>
         </div>
       )}
 
-      <div className="card shadow-sm">
-        <div className="card-header bg-white py-3">
-          <h5 className="mb-0">
-            All Achievements ({achievements.length})
-          </h5>
+      <div className={styles.statsGrid}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <FiAward />
+          </div>
+          <div>
+            <span>Total Achievements</span>
+            <strong>{achievements.length}</strong>
+          </div>
         </div>
 
-        <div className="card-body">
-          {loading ? (
-            <p className="text-muted mb-0">Loading achievements...</p>
-          ) : achievements.length === 0 ? (
-            <p className="text-muted mb-0">No achievements found.</p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Required XP</th>
-                    <th>Unlock Requirements</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.activeIcon}`}>
+            <FiCheckCircle />
+          </div>
+          <div>
+            <span>Active</span>
+            <strong>{activeCount}</strong>
+          </div>
+        </div>
 
-                <tbody>
-                  {achievements.map((achievement) => (
-                    <tr key={achievement._id}>
-                      <td className="fw-semibold">
-                        {achievement.name}
-                      </td>
-
-                      <td>{achievement.description}</td>
-
-                      <td>{achievement.requiredXP}</td>
-
-                      <td>{achievement.unlockRequirements}</td>
-
-                      <td>
-                        <span
-                          className={`badge ${
-                            achievement.isActive
-                              ? "bg-success"
-                              : "bg-secondary"
-                          }`}
-                        >
-                          {achievement.isActive ? "Active" : "Inactive"}
-                        </span>
-                      </td>
-
-                      <td>
-                        <div className="d-flex gap-2 flex-wrap">
-                          <button
-                            className="btn btn-sm btn-outline-primary"
-                            onClick={() => openEditForm(achievement)}
-                          >
-                            Edit
-                          </button>
-
-                          <button
-                            className={`btn btn-sm ${
-                              achievement.isActive
-                                ? "btn-outline-danger"
-                                : "btn-outline-success"
-                            }`}
-                            onClick={() =>
-                              handleStatusChange(achievement)
-                            }
-                          >
-                            {achievement.isActive
-                              ? "Deactivate"
-                              : "Activate"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.inactiveIcon}`}>
+            <FiPower />
+          </div>
+          <div>
+            <span>Inactive</span>
+            <strong>{inactiveCount}</strong>
+          </div>
         </div>
       </div>
+
+      {showForm && (
+        <section className={styles.formCard}>
+          <div className={styles.formHeader}>
+            <div>
+              <h2>
+                {editingId ? "Edit Achievement" : "Create Achievement"}
+              </h2>
+              <p>
+                {editingId
+                  ? "Update the selected achievement details."
+                  : "Enter the details for a new achievement."}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={closeForm}
+              disabled={saving}
+              aria-label="Close form"
+            >
+              <FiX />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className={styles.formGrid}>
+              <div className={styles.field}>
+                <label htmlFor="achievementName">
+                  Achievement Name *
+                </label>
+                <input
+                  id="achievementName"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="Enter achievement name"
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="requiredXP">Required XP *</label>
+                <input
+                  id="requiredXP"
+                  type="number"
+                  min="0"
+                  step="1"
+                  name="requiredXP"
+                  value={form.requiredXP}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="description">Description *</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="2"
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Describe this achievement"
+                  required
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="unlockRequirements">
+                  Unlock Requirements *
+                </label>
+                <textarea
+                  id="unlockRequirements"
+                  name="unlockRequirements"
+                  rows="2"
+                  value={form.unlockRequirements}
+                  onChange={handleChange}
+                  placeholder="Describe what the user must do to unlock this achievement."
+                  required
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="badgeImage">Badge Image URL</label>
+                <input
+                  id="badgeImage"
+                  name="badgeImage"
+                  value={form.badgeImage}
+                  onChange={handleChange}
+                  placeholder="Optional image URL"
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="reason">Reason for Change *</label>
+                <textarea
+                  id="reason"
+                  name="reason"
+                  rows="2"
+                  value={form.reason}
+                  onChange={handleChange}
+                  placeholder="Reason for creating or updating this achievement"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className={styles.formActions}>
+              <button
+                type="submit"
+                className={styles.saveButton}
+                disabled={saving}
+              >
+                {saving ? (
+                  <>
+                    <FiRefreshCw className={styles.spinning} />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <FiCheckCircle />
+                    {editingId
+                      ? "Update Achievement"
+                      : "Create Achievement"}
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className={styles.cancelButton}
+                onClick={closeForm}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className={styles.tableCard}>
+        <div className={styles.tableHeader}>
+          <div>
+            <h2>All Achievements</h2>
+            <p>Review and manage configured achievements.</p>
+          </div>
+          <span className={styles.recordCount}>
+            {achievements.length} Total
+          </span>
+        </div>
+
+        {loading ? (
+          <div className={styles.stateMessage}>
+            <FiRefreshCw className={styles.spinning} />
+            <p>Loading achievements...</p>
+          </div>
+        ) : achievements.length === 0 ? (
+          <div className={styles.stateMessage}>
+            <FiAward />
+            <h3>No achievements found</h3>
+            <p>Use Add Achievement to create your first achievement.</p>
+          </div>
+        ) : (
+          <div className={styles.tableScroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Achievement</th>
+                  <th>Description</th>
+                  <th>Required XP</th>
+                  <th>Unlock Requirements</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {achievements.map((achievement) => (
+                  <tr key={achievement._id}>
+                    <td>
+                      <div className={styles.achievementName}>
+                        <div className={styles.achievementIcon}>
+                          <FiAward />
+                        </div>
+                        <strong>{achievement.name}</strong>
+                      </div>
+                    </td>
+
+                    <td className={styles.descriptionCell}>
+                      {achievement.description || "—"}
+                    </td>
+
+                    <td className={styles.xpValue}>
+                      {Number(achievement.requiredXP || 0).toLocaleString()} XP
+                    </td>
+
+                    <td className={styles.requirementsCell}>
+                      {achievement.unlockRequirements || "—"}
+                    </td>
+
+                    <td>
+                      <span
+                        className={`${styles.statusBadge} ${
+                          achievement.isActive
+                            ? styles.active
+                            : styles.inactive
+                        }`}
+                      >
+                        {achievement.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+
+                    <td>
+                      <div className={styles.actionButtons}>
+                        <button
+                          className={styles.editButton}
+                          onClick={() => openEditForm(achievement)}
+                        >
+                          <FiEdit2 />
+                          Edit
+                        </button>
+
+                        <button
+                          className={
+                            achievement.isActive
+                              ? styles.deactivateButton
+                              : styles.activateButton
+                          }
+                          onClick={() => handleStatusChange(achievement)}
+                        >
+                          <FiPower />
+                          {achievement.isActive
+                            ? "Deactivate"
+                            : "Activate"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

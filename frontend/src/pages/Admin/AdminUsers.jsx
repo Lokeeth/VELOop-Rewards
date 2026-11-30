@@ -1,7 +1,23 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FiUsers,
+  FiSearch,
+  FiFilter,
+  FiArrowLeft,
+  FiEye,
+  FiCheck,
+  FiX,
+  FiChevronLeft,
+  FiChevronRight,
+  FiUserCheck,
+  FiUserX,
+  FiAlertCircle
+} from "react-icons/fi";
+
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminUsers.module.css";
 
 function AdminUsers() {
   const navigate = useNavigate();
@@ -15,7 +31,6 @@ function AdminUsers() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  // Status update states
   const [selectedUser, setSelectedUser] = useState(null);
   const [targetStatus, setTargetStatus] = useState("");
   const [reason, setReason] = useState("");
@@ -71,7 +86,6 @@ function AdminUsers() {
     setPage(1);
   };
 
-  // Open status update dialog
   const openStatusDialog = (user, newStatus) => {
     setSelectedUser(user);
     setTargetStatus(newStatus);
@@ -80,16 +94,15 @@ function AdminUsers() {
     setSuccess("");
   };
 
-  // Close status update dialog
   const closeStatusDialog = () => {
     if (updating) return;
 
     setSelectedUser(null);
     setTargetStatus("");
     setReason("");
+    setError("");
   };
 
-  // Update user account status
   const handleUpdateStatus = async () => {
     if (!reason.trim()) {
       setError("Please provide a reason for this status change.");
@@ -115,7 +128,6 @@ function AdminUsers() {
       setTargetStatus("");
       setReason("");
 
-      // Refresh the user table
       setRefreshKey((previous) => previous + 1);
     } catch (err) {
       if (
@@ -137,323 +149,377 @@ function AdminUsers() {
     }
   };
 
-  const getStatusBadge = (userStatus) => {
-    if (userStatus === "active") return "bg-success";
-    if (userStatus === "suspended") return "bg-danger";
-    return "bg-secondary";
+  const getStatusClass = (userStatus) => {
+    if (userStatus === "active") return styles.active;
+    if (userStatus === "suspended") return styles.suspended;
+    if (userStatus === "inactive") return styles.inactive;
+    return styles.unknown;
   };
 
-  return (
-    <div className="container-fluid p-4">
+  const getInitial = (name) =>
+    (name || "U").charAt(0).toUpperCase();
 
-      {/* Page Header */}
-      <div className="d-flex justify-content-between align-items-center mb-4">
+  return (
+    <div className={styles.page}>
+      {/* HEADER */}
+      <header className={styles.header}>
         <div>
-          <h2 className="fw-bold">User Management</h2>
-          <p className="text-muted mb-0">
-            View and manage registered VELOop users.
-          </p>
+          <div className={styles.eyebrow}>
+            <FiUsers /> USER ADMINISTRATION
+          </div>
+
+          <h1>User Management</h1>
+
+          <p>View, search and manage registered VELOop users.</p>
         </div>
 
         <button
-          className="btn btn-outline-secondary"
+          className={styles.backButton}
           onClick={() => navigate("/admin/dashboard")}
         >
+          <FiArrowLeft />
           Back to Dashboard
         </button>
-      </div>
+      </header>
 
-      {/* Success and Error Messages */}
+      {/* MESSAGES */}
       {success && (
-        <div className="alert alert-success alert-dismissible fade show">
-          {success}
-          <button
-            type="button"
-            className="btn-close"
-            onClick={() => setSuccess("")}
-          />
+        <div className={styles.successMessage}>
+          <FiCheck />
+          <span>{success}</span>
+          <button onClick={() => setSuccess("")} aria-label="Dismiss">
+            <FiX />
+          </button>
         </div>
       )}
 
       {error && !selectedUser && (
-        <div className="alert alert-danger alert-dismissible fade show">
-          {error}
-          <button
-            type="button"
-            className="btn-close"
-            onClick={() => setError("")}
-          />
+        <div className={styles.errorMessage}>
+          <FiAlertCircle />
+          <span>{error}</span>
+          <button onClick={() => setError("")} aria-label="Dismiss">
+            <FiX />
+          </button>
         </div>
       )}
 
-      {/* Search and Filter */}
-      <div className="card shadow-sm border-0 p-3 mb-4">
-        <div className="row g-3">
-          <div className="col-md-8">
+      {/* SUMMARY */}
+      <section className={styles.summaryCard}>
+        <div className={styles.summaryIcon}>
+          <FiUsers />
+        </div>
+
+        <div>
+          <span>Total Registered Users</span>
+          <strong>
+            {loading ? "..." : pagination.totalUsers ?? 0}
+          </strong>
+          <p>Users registered on the VELOop platform</p>
+        </div>
+      </section>
+
+      {/* SEARCH AND FILTER */}
+      <section className={styles.filterCard}>
+        <div className={styles.filterHeading}>
+          <div>
+            <h2>Find Users</h2>
+            <p>Search users or filter by account status.</p>
+          </div>
+          <FiFilter />
+        </div>
+
+        <div className={styles.filterControls}>
+          <div className={styles.searchBox}>
+            <FiSearch />
             <input
               type="text"
-              className="form-control"
               placeholder="Search by name, email or user ID..."
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
+              aria-label="Search users"
             />
+            {search && (
+              <button
+                onClick={() => handleSearch("")}
+                aria-label="Clear search"
+              >
+                <FiX />
+              </button>
+            )}
           </div>
 
-          <div className="col-md-4">
-            <select
-              className="form-select"
-              value={status}
-              onChange={(e) => handleStatus(e.target.value)}
-            >
-              <option value="">All Account Statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="suspended">Suspended</option>
-            </select>
-          </div>
+          <select
+            className={styles.statusSelect}
+            value={status}
+            onChange={(e) => handleStatus(e.target.value)}
+            aria-label="Filter by account status"
+          >
+            <option value="">All Account Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="suspended">Suspended</option>
+          </select>
         </div>
-      </div>
+      </section>
 
-      {/* Users Table */}
-      <div className="card shadow-sm border-0">
-        <div className="card-body">
-
-          <div className="d-flex justify-content-between mb-3">
-            <h5 className="fw-bold">Registered Users</h5>
-
-            <span className="text-muted">
-              Total: {pagination.totalUsers ?? 0}
-            </span>
+      {/* USER TABLE */}
+      <section className={styles.tableCard}>
+        <div className={styles.tableHeading}>
+          <div>
+            <h2>Registered Users</h2>
+            <p>Manage user accounts and account permissions.</p>
           </div>
 
-          {loading ? (
-            <p className="text-center py-4">Loading users...</p>
-          ) : users.length === 0 ? (
-            <p className="text-center text-muted py-4">
-              No users found.
-            </p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
+          <span className={styles.totalBadge}>
+            {pagination.totalUsers ?? 0} Users
+          </span>
+        </div>
 
-                <thead className="table-light">
-                  <tr>
-                    <th>User ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>XP</th>
-                    <th>Status</th>
-                    <th>Joined Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+        {loading ? (
+          <div className={styles.emptyState}>
+            <div className={styles.loadingSpinner}></div>
+            <p>Loading registered users...</p>
+          </div>
+        ) : users.length === 0 ? (
+          <div className={styles.emptyState}>
+            <FiUsers />
+            <h3>No users found</h3>
+            <p>Try changing your search or account status filter.</p>
+          </div>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.userTable}>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>User ID</th>
+                  <th>Contact</th>
+                  <th>XP</th>
+                  <th>Status</th>
+                  <th>Joined Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
 
-                <tbody>
-                  {users.map((user) => (
-                    <tr key={user._id}>
-                      <td>{user.userId}</td>
-
-                      <td className="fw-semibold">
-                        {user.fullName}
-                      </td>
-
-                      <td>{user.email}</td>
-
-                      <td>{user.phone || "—"}</td>
-
-                      <td>{user.currentXP}</td>
-
-                      <td>
-                        <span
-                          className={`badge ${getStatusBadge(
-                            user.accountStatus
-                          )}`}
-                        >
-                          {user.accountStatus}
-                        </span>
-                      </td>
-
-                      <td>
-                        {new Date(
-                          user.createdAt
-                        ).toLocaleDateString()}
-                      </td>
-
-                      <td>
-                        <div className="d-flex flex-wrap gap-2">
-
-                          {/* View User Details */}
-                          <button
-                            className="btn btn-primary btn-sm"
-                            onClick={() =>
-                              navigate(`/admin/users/${user._id}`)
-                            }
-                          >
-                            View Details
-                          </button>
-
-                          {user.accountStatus !== "active" && (
-                            <button
-                              className="btn btn-success btn-sm"
-                              onClick={() =>
-                                openStatusDialog(user, "active")
-                              }
-                            >
-                              Activate
-                            </button>
-                          )}
-
-                          {user.accountStatus !== "suspended" && (
-                            <button
-                              className="btn btn-danger btn-sm"
-                              onClick={() =>
-                                openStatusDialog(user, "suspended")
-                              }
-                            >
-                              Suspend
-                            </button>
-                          )}
-
-                          {user.accountStatus !== "inactive" && (
-                            <button
-                              className="btn btn-secondary btn-sm"
-                              onClick={() =>
-                                openStatusDialog(user, "inactive")
-                              }
-                            >
-                              Deactivate
-                            </button>
-                          )}
-
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user._id}>
+                    <td>
+                      <div className={styles.userCell}>
+                        <div className={styles.userAvatar}>
+                          {getInitial(user.fullName)}
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+                        <strong>{user.fullName}</strong>
+                      </div>
+                    </td>
 
-              </table>
-            </div>
-          )}
+                    <td>
+                      <span className={styles.userId}>
+                        {user.userId}
+                      </span>
+                    </td>
 
-          {/* Pagination */}
-          <div className="d-flex justify-content-between align-items-center mt-3">
+                    <td>
+                      <div className={styles.contactCell}>
+                        <span>{user.email}</span>
+                        <small>{user.phone || "No phone number"}</small>
+                      </div>
+                    </td>
 
-            <small className="text-muted">
-              Page {pagination.currentPage ?? 1} of{" "}
-              {pagination.totalPages ?? 1}
-            </small>
+                    <td className={styles.xpValue}>
+                      {user.currentXP ?? 0}
+                    </td>
 
-            <div className="d-flex gap-2">
-              <button
-                className="btn btn-outline-primary btn-sm"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((previous) => previous - 1)}
-              >
-                Previous
-              </button>
+                    <td>
+                      <span className={`${styles.statusBadge} ${getStatusClass(user.accountStatus)}`}>
+                        <span className={styles.statusDot}></span>
+                        {user.accountStatus}
+                      </span>
+                    </td>
 
-              <button
-                className="btn btn-outline-primary btn-sm"
-                disabled={
-                  page >= (pagination.totalPages || 1) || loading
-                }
-                onClick={() => setPage((previous) => previous + 1)}
-              >
-                Next
-              </button>
-            </div>
+                    <td>
+                      {user.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString()
+                        : "—"}
+                    </td>
 
+                    <td>
+                      <div className={styles.actionButtons}>
+                        <button
+                          className={styles.viewButton}
+                          onClick={() =>
+                            navigate(`/admin/users/${user._id}`)
+                          }
+                          title="View user details"
+                        >
+                          <FiEye />
+                          View
+                        </button>
+
+                        {user.accountStatus !== "active" && (
+                          <button
+                            className={styles.activateButton}
+                            onClick={() =>
+                              openStatusDialog(user, "active")
+                            }
+                            title="Activate user"
+                          >
+                            <FiUserCheck />
+                          </button>
+                        )}
+
+                        {user.accountStatus !== "suspended" && (
+                          <button
+                            className={styles.suspendButton}
+                            onClick={() =>
+                              openStatusDialog(user, "suspended")
+                            }
+                            title="Suspend user"
+                          >
+                            <FiUserX />
+                          </button>
+                        )}
+
+                        {user.accountStatus !== "inactive" && (
+                          <button
+                            className={styles.deactivateButton}
+                            onClick={() =>
+                              openStatusDialog(user, "inactive")
+                            }
+                            title="Deactivate user"
+                          >
+                            <FiX />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* PAGINATION */}
+        <div className={styles.pagination}>
+          <span>
+            Page {pagination.currentPage ?? 1} of{" "}
+            {pagination.totalPages ?? 1}
+          </span>
+
+          <div>
+            <button
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((previous) => previous - 1)}
+            >
+              <FiChevronLeft />
+              Previous
+            </button>
+
+            <button
+              disabled={
+                page >= (pagination.totalPages || 1) || loading
+              }
+              onClick={() => setPage((previous) => previous + 1)}
+            >
+              Next
+              <FiChevronRight />
+            </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Status Update Dialog */}
+      {/* STATUS UPDATE MODAL */}
       {selectedUser && (
         <div
-          className="modal d-block"
-          tabIndex="-1"
-          role="dialog"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          className={styles.modalOverlay}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeStatusDialog();
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-
-              <div className="modal-header">
-                <h5 className="modal-title fw-bold">
-                  Update Account Status
-                </h5>
-
-                <button
-                  type="button"
-                  className="btn-close"
-                  disabled={updating}
-                  onClick={closeStatusDialog}
-                />
+          <div
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="status-modal-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>ACCOUNT CONTROL</span>
+                <h2 id="status-modal-title">Update Account Status</h2>
               </div>
 
-              <div className="modal-body">
+              <button
+                onClick={closeStatusDialog}
+                disabled={updating}
+                aria-label="Close dialog"
+              >
+                <FiX />
+              </button>
+            </div>
 
-                <p>
-                  User: <strong>{selectedUser.fullName}</strong>
-                </p>
+            <div className={styles.modalBody}>
+              <div className={styles.modalUser}>
+                <div className={styles.userAvatar}>
+                  {getInitial(selectedUser.fullName)}
+                </div>
+                <div>
+                  <strong>{selectedUser.fullName}</strong>
+                  <span>{selectedUser.email}</span>
+                </div>
+              </div>
 
-                <p>
-                  Current Status:{" "}
+              <div className={styles.statusComparison}>
+                <div>
+                  <span>Current Status</span>
                   <strong>{selectedUser.accountStatus}</strong>
-                </p>
-
-                <p>
-                  New Status:{" "}
+                </div>
+                <div>
+                  <span>New Status</span>
                   <strong>{targetStatus}</strong>
-                </p>
-
-                <label className="form-label fw-semibold">
-                  Reason for status change
-                </label>
-
-                <textarea
-                  className="form-control"
-                  rows="3"
-                  placeholder="Enter the reason for this change..."
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  disabled={updating}
-                />
-
-                {error && (
-                  <div className="alert alert-danger mt-3 mb-0">
-                    {error}
-                  </div>
-                )}
-
+                </div>
               </div>
 
-              <div className="modal-footer">
+              <label htmlFor="status-reason">
+                Reason for status change
+              </label>
 
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={closeStatusDialog}
-                  disabled={updating}
-                >
-                  Cancel
-                </button>
+              <textarea
+                id="status-reason"
+                rows="4"
+                placeholder="Enter the reason for this change..."
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                disabled={updating}
+              />
 
-                <button
-                  className="btn btn-primary"
-                  onClick={handleUpdateStatus}
-                  disabled={updating || !reason.trim()}
-                >
-                  {updating ? "Updating..." : "Confirm Update"}
-                </button>
+              {error && (
+                <div className={styles.modalError}>
+                  {error}
+                </div>
+              )}
+            </div>
 
-              </div>
+            <div className={styles.modalFooter}>
+              <button
+                className={styles.cancelButton}
+                onClick={closeStatusDialog}
+                disabled={updating}
+              >
+                Cancel
+              </button>
 
+              <button
+                className={styles.confirmButton}
+                onClick={handleUpdateStatus}
+                disabled={updating || !reason.trim()}
+              >
+                {updating ? "Updating..." : "Confirm Update"}
+              </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

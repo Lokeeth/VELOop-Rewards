@@ -1,7 +1,24 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FiArrowLeft,
+  FiClock,
+  FiCreditCard,
+  FiEye,
+  FiCheck,
+  FiX,
+  FiAlertCircle,
+  FiChevronLeft,
+  FiChevronRight,
+  FiFilter,
+  FiUser,
+  FiCalendar,
+  FiHash
+} from "react-icons/fi";
+
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminWithdrawals.module.css";
 
 function AdminWithdrawals() {
   const navigate = useNavigate();
@@ -21,7 +38,6 @@ function AdminWithdrawals() {
 
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Fetch withdrawal requests
   useEffect(() => {
     const fetchWithdrawals = async () => {
       try {
@@ -66,7 +82,6 @@ function AdminWithdrawals() {
     setPage(1);
   };
 
-  // Open action dialog
   const openActionDialog = (withdrawal, selectedAction) => {
     setSelectedWithdrawal(withdrawal);
     setAction(selectedAction);
@@ -75,15 +90,21 @@ function AdminWithdrawals() {
     setSuccess("");
   };
 
+  const openDetailsDialog = (withdrawal) => {
+    setSelectedWithdrawal(withdrawal);
+    setAction("details");
+    setError("");
+  };
+
   const closeActionDialog = () => {
     if (processing) return;
 
     setSelectedWithdrawal(null);
     setAction("");
     setReason("");
+    setError("");
   };
 
-  // Process withdrawal action
   const handleAction = async () => {
     if (!selectedWithdrawal) return;
 
@@ -142,21 +163,20 @@ function AdminWithdrawals() {
     }
   };
 
-  const getStatusBadge = (withdrawalStatus) => {
+  const getStatusClass = (withdrawalStatus) => {
     const classes = {
-      pending: "bg-warning text-dark",
-      approved: "bg-primary",
-      rejected: "bg-danger",
-      failed: "bg-secondary",
-      completed: "bg-success"
+      pending: styles.pending,
+      approved: styles.approved,
+      rejected: styles.rejected,
+      failed: styles.failed,
+      completed: styles.completed
     };
 
-    return classes[withdrawalStatus] || "bg-secondary";
+    return classes[withdrawalStatus?.toLowerCase()] || styles.unknown;
   };
 
   const formatDate = (date) => {
     if (!date) return "—";
-
     return new Date(date).toLocaleString("en-IN");
   };
 
@@ -170,504 +190,568 @@ function AdminWithdrawals() {
     complete: "Complete Withdrawal"
   };
 
-  return (
-    <div className="container-fluid p-4">
+  const totalRequests = pagination.total ?? 0;
+  const totalPages = pagination.totalPages ?? 1;
 
-      {/* Header */}
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  return (
+    <div className={styles.page}>
+      {/* HEADER */}
+      <header className={styles.header}>
         <div>
-          <h2 className="fw-bold">Withdrawal Management</h2>
-          <p className="text-muted mb-0">
-            Review and manage user withdrawal requests.
-          </p>
+          <div className={styles.eyebrow}>
+            <FiCreditCard />
+            FINANCIAL MANAGEMENT
+          </div>
+
+          <h1>Withdrawal Management</h1>
+
+          <p>Review and manage user withdrawal requests.</p>
         </div>
 
         <button
-          className="btn btn-outline-secondary"
+          className={styles.backButton}
           onClick={() => navigate("/admin/dashboard")}
         >
+          <FiArrowLeft />
           Back to Dashboard
         </button>
-      </div>
+      </header>
 
-      {/* Messages */}
+      {/* MESSAGES */}
       {success && (
-        <div className="alert alert-success alert-dismissible fade show">
-          {success}
+        <div className={styles.successMessage}>
+          <FiCheck />
+          <span>{success}</span>
           <button
-            type="button"
-            className="btn-close"
             onClick={() => setSuccess("")}
-          />
+            aria-label="Dismiss success message"
+          >
+            <FiX />
+          </button>
         </div>
       )}
 
       {error && !selectedWithdrawal && (
-        <div className="alert alert-danger alert-dismissible fade show">
-          {error}
+        <div className={styles.errorMessage}>
+          <FiAlertCircle />
+          <span>{error}</span>
           <button
-            type="button"
-            className="btn-close"
             onClick={() => setError("")}
-          />
+            aria-label="Dismiss error message"
+          >
+            <FiX />
+          </button>
         </div>
       )}
 
-      {/* Status Filter */}
-      <div className="card border-0 shadow-sm p-3 mb-4">
-        <div className="row align-items-center g-3">
-          <div className="col-md-4">
-            <label className="form-label fw-semibold">
-              Filter by Withdrawal Status
-            </label>
-
-            <select
-              className="form-select"
-              value={status}
-              onChange={(e) => handleStatusChange(e.target.value)}
-            >
-              <option value="">All Withdrawals</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-              <option value="completed">Completed</option>
-              <option value="failed">Failed</option>
-            </select>
-          </div>
-
-          <div className="col-md-8 text-md-end">
-            <span className="text-muted">
-              Total Requests: {pagination.total ?? 0}
-            </span>
-          </div>
+      {/* SUMMARY */}
+      <section className={styles.summaryCard}>
+        <div className={styles.summaryIcon}>
+          <FiCreditCard />
         </div>
-      </div>
 
-      {/* Withdrawal Table */}
-      <div className="card border-0 shadow-sm">
-        <div className="card-body">
+        <div>
+          <span>Total Withdrawal Requests</span>
+          <strong>{loading ? "..." : totalRequests}</strong>
+          <p>Requests matching the selected filter</p>
+        </div>
+      </section>
 
-          <h5 className="fw-bold mb-3">
-            Withdrawal Requests
-          </h5>
+      {/* FILTER */}
+      <section className={styles.filterCard}>
+        <div className={styles.filterHeading}>
+          <div>
+            <h2>Filter Requests</h2>
+            <p>View withdrawal requests by their current status.</p>
+          </div>
 
-          {loading ? (
-            <div className="text-center py-4">
-              <div className="spinner-border text-primary" />
-              <p className="text-muted mt-2 mb-0">
-                Loading withdrawal requests...
-              </p>
-            </div>
-          ) : withdrawals.length === 0 ? (
-            <p className="text-center text-muted py-4">
-              No withdrawal requests found.
-            </p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
+          <FiFilter />
+        </div>
 
-                <thead className="table-light">
-                  <tr>
-                    <th>User</th>
-                    <th>User ID</th>
-                    <th>Asset</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Requested Date</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
+        <div className={styles.filterControls}>
+          <label htmlFor="withdrawal-status">
+            Withdrawal Status
+          </label>
 
-                <tbody>
-                  {withdrawals.map((withdrawal) => (
-                    <tr key={withdrawal._id}>
-                      <td>
-                        <div className="fw-semibold">
-                          {withdrawal.user?.fullName || "Unknown User"}
+          <select
+            id="withdrawal-status"
+            value={status}
+            onChange={(e) => handleStatusChange(e.target.value)}
+          >
+            <option value="">All Withdrawals</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="completed">Completed</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+      </section>
+
+      {/* WITHDRAWAL TABLE */}
+      <section className={styles.tableCard}>
+        <div className={styles.tableHeading}>
+          <div>
+            <h2>Withdrawal Requests</h2>
+            <p>Review user requests and take the appropriate action.</p>
+          </div>
+
+          <span className={styles.totalBadge}>
+            {totalRequests} Requests
+          </span>
+        </div>
+
+        {loading ? (
+          <div className={styles.emptyState}>
+            <div className={styles.spinner}></div>
+            <p>Loading withdrawal requests...</p>
+          </div>
+        ) : withdrawals.length === 0 ? (
+          <div className={styles.emptyState}>
+            <FiCreditCard />
+            <h3>No withdrawal requests found</h3>
+            <p>There are no requests matching this status.</p>
+          </div>
+        ) : (
+          <div className={styles.tableWrapper}>
+            <table className={styles.withdrawalTable}>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>User ID</th>
+                  <th>Asset</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Requested Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {withdrawals.map((withdrawal) => (
+                  <tr key={withdrawal._id}>
+                    <td>
+                      <div className={styles.userCell}>
+                        <div className={styles.userAvatar}>
+                          {(withdrawal.user?.fullName || "U")
+                            .charAt(0)
+                            .toUpperCase()}
                         </div>
-                        <small className="text-muted">
-                          {withdrawal.user?.email || "—"}
-                        </small>
-                      </td>
 
-                      <td>
+                        <div>
+                          <strong>
+                            {withdrawal.user?.fullName || "Unknown User"}
+                          </strong>
+                          <span>
+                            {withdrawal.user?.email || "—"}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span className={styles.userId}>
                         {withdrawal.user?.userId || "—"}
-                      </td>
+                      </span>
+                    </td>
 
-                      <td>{withdrawal.assetType}</td>
+                    <td>
+                      <span className={styles.assetLabel}>
+                        {withdrawal.assetType}
+                      </span>
+                    </td>
 
-                      <td className="fw-semibold">
-                        {formatAmount(withdrawal.amount)}
-                      </td>
+                    <td className={styles.amount}>
+                      {formatAmount(withdrawal.amount)}
+                    </td>
 
-                      <td>
-                        <span
-                          className={`badge ${getStatusBadge(
-                            withdrawal.status
-                          )}`}
-                        >
-                          {withdrawal.status}
-                        </span>
-                      </td>
-
-                      <td>{formatDate(withdrawal.createdAt)}</td>
-
-                      <td>
-                        <div className="d-flex flex-wrap gap-2">
-
-                          <button
-                            className="btn btn-outline-primary btn-sm"
-                            onClick={() =>
-                              setSelectedWithdrawal(withdrawal) ||
-                              setAction("details")
-                            }
-                          >
-                            View
-                          </button>
-
-                          {withdrawal.status === "pending" && (
-                            <>
-                              <button
-                                className="btn btn-success btn-sm"
-                                onClick={() =>
-                                  openActionDialog(withdrawal, "approve")
-                                }
-                              >
-                                Approve
-                              </button>
-
-                              <button
-                                className="btn btn-danger btn-sm"
-                                onClick={() =>
-                                  openActionDialog(withdrawal, "reject")
-                                }
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
-
-                          {withdrawal.status === "approved" && (
-                            <>
-                              <button
-                                className="btn btn-success btn-sm"
-                                onClick={() =>
-                                  openActionDialog(withdrawal, "complete")
-                                }
-                              >
-                                Complete
-                              </button>
-
-                              <button
-                                className="btn btn-danger btn-sm"
-                                onClick={() =>
-                                  openActionDialog(withdrawal, "reject")
-                                }
-                              >
-                                Reject
-                              </button>
-                            </>
-                          )}
-
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-
-              </table>
-            </div>
-          )}
-
-          {/* Pagination */}
-          <div className="d-flex justify-content-between align-items-center mt-3">
-            <small className="text-muted">
-              Page {pagination.page ?? 1} of{" "}
-              {pagination.totalPages ?? 1}
-            </small>
-
-            <div className="d-flex gap-2">
-              <button
-                className="btn btn-outline-primary btn-sm"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((previous) => previous - 1)}
-              >
-                Previous
-              </button>
-
-              <button
-                className="btn btn-outline-primary btn-sm"
-                disabled={
-                  page >= (pagination.totalPages || 1) || loading
-                }
-                onClick={() => setPage((previous) => previous + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* Withdrawal Details Dialog */}
-      {selectedWithdrawal && action === "details" && (
-        <div
-          className="modal d-block"
-          tabIndex="-1"
-          role="dialog"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        >
-          <div className="modal-dialog modal-dialog-centered modal-lg">
-            <div className="modal-content">
-
-              <div className="modal-header">
-                <h5 className="modal-title fw-bold">
-                  Withdrawal Details
-                </h5>
-
-                <button
-                  className="btn-close"
-                  onClick={() => {
-                    setSelectedWithdrawal(null);
-                    setAction("");
-                  }}
-                />
-              </div>
-
-              <div className="modal-body">
-                <div className="row g-3">
-
-                  <div className="col-md-6">
-                    <small className="text-muted">User Name</small>
-                    <p className="fw-semibold">
-                      {selectedWithdrawal.user?.fullName || "—"}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">Email</small>
-                    <p className="fw-semibold">
-                      {selectedWithdrawal.user?.email || "—"}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">User ID</small>
-                    <p className="fw-semibold">
-                      {selectedWithdrawal.user?.userId || "—"}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">Withdrawal ID</small>
-                    <p className="fw-semibold text-break">
-                      {selectedWithdrawal._id}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">Asset Type</small>
-                    <p className="fw-semibold">
-                      {selectedWithdrawal.assetType}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">Amount</small>
-                    <p className="fw-semibold">
-                      {formatAmount(selectedWithdrawal.amount)}
-                    </p>
-                  </div>
-
-                  <div className="col-md-6">
-                    <small className="text-muted">Status</small>
-                    <p>
+                    <td>
                       <span
-                        className={`badge ${getStatusBadge(
-                          selectedWithdrawal.status
+                        className={`${styles.statusBadge} ${getStatusClass(
+                          withdrawal.status
                         )}`}
                       >
-                        {selectedWithdrawal.status}
+                        <span className={styles.statusDot}></span>
+                        {withdrawal.status}
                       </span>
-                    </p>
-                  </div>
+                    </td>
 
-                  <div className="col-md-6">
-                    <small className="text-muted">Requested Date</small>
-                    <p className="fw-semibold">
-                      {formatDate(selectedWithdrawal.createdAt)}
-                    </p>
-                  </div>
+                    <td>{formatDate(withdrawal.createdAt)}</td>
 
-                  <div className="col-12">
-                    <small className="text-muted">
-                      Rejection Reason
-                    </small>
-                    <p className="fw-semibold">
-                      {selectedWithdrawal.rejectionReason || "—"}
-                    </p>
-                  </div>
+                    <td>
+                      <div className={styles.actionButtons}>
+                        <button
+                          className={styles.viewButton}
+                          onClick={() => openDetailsDialog(withdrawal)}
+                          title="View withdrawal details"
+                        >
+                          <FiEye />
+                          View
+                        </button>
 
-                  <div className="col-12">
-                    <h6 className="fw-bold">Status History</h6>
-
-                    {selectedWithdrawal.statusHistory?.length > 0 ? (
-                      <div className="list-group">
-                        {selectedWithdrawal.statusHistory.map(
-                          (history, index) => (
-                            <div
-                              className="list-group-item"
-                              key={index}
+                        {withdrawal.status === "pending" && (
+                          <>
+                            <button
+                              className={styles.approveButton}
+                              onClick={() =>
+                                openActionDialog(withdrawal, "approve")
+                              }
+                              title="Approve withdrawal"
                             >
-                              <div className="d-flex justify-content-between flex-wrap gap-2">
-                                <strong>{history.status}</strong>
-                                <small className="text-muted">
-                                  {formatDate(history.changedAt)}
-                                </small>
-                              </div>
+                              <FiCheck />
+                            </button>
 
-                              <small className="text-muted">
-                                {history.reason || "No additional details"}
-                              </small>
-                            </div>
-                          )
+                            <button
+                              className={styles.rejectButton}
+                              onClick={() =>
+                                openActionDialog(withdrawal, "reject")
+                              }
+                              title="Reject withdrawal"
+                            >
+                              <FiX />
+                            </button>
+                          </>
+                        )}
+
+                        {withdrawal.status === "approved" && (
+                          <>
+                            <button
+                              className={styles.approveButton}
+                              onClick={() =>
+                                openActionDialog(withdrawal, "complete")
+                              }
+                              title="Complete withdrawal"
+                            >
+                              <FiCheck />
+                            </button>
+
+                            <button
+                              className={styles.rejectButton}
+                              onClick={() =>
+                                openActionDialog(withdrawal, "reject")
+                              }
+                              title="Reject withdrawal"
+                            >
+                              <FiX />
+                            </button>
+                          </>
                         )}
                       </div>
-                    ) : (
-                      <p className="text-muted">
-                        No status history available.
-                      </p>
-                    )}
-                  </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
+        {/* PAGINATION */}
+        <div className={styles.pagination}>
+          <span>
+            Page {pagination.page ?? 1} of {totalPages}
+          </span>
+
+          <div>
+            <button
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((previous) => previous - 1)}
+            >
+              <FiChevronLeft />
+              Previous
+            </button>
+
+            <button
+              disabled={page >= totalPages || loading}
+              onClick={() => setPage((previous) => previous + 1)}
+            >
+              Next
+              <FiChevronRight />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* WITHDRAWAL DETAILS MODAL */}
+      {selectedWithdrawal && action === "details" && (
+        <div
+          className={styles.modalOverlay}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeActionDialog();
+          }}
+        >
+          <div
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="withdrawal-details-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>REQUEST INFORMATION</span>
+                <h2 id="withdrawal-details-title">
+                  Withdrawal Details
+                </h2>
+              </div>
+
+              <button
+                onClick={closeActionDialog}
+                aria-label="Close details"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <div className={styles.detailGrid}>
+                <div className={styles.detailItem}>
+                  <FiUser />
+                  <div>
+                    <span>User Name</span>
+                    <strong>
+                      {selectedWithdrawal.user?.fullName || "—"}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiCreditCard />
+                  <div>
+                    <span>Email</span>
+                    <strong>
+                      {selectedWithdrawal.user?.email || "—"}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiHash />
+                  <div>
+                    <span>User ID</span>
+                    <strong>
+                      {selectedWithdrawal.user?.userId || "—"}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiHash />
+                  <div>
+                    <span>Withdrawal ID</span>
+                    <strong className={styles.breakText}>
+                      {selectedWithdrawal._id}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiCreditCard />
+                  <div>
+                    <span>Asset Type</span>
+                    <strong>{selectedWithdrawal.assetType}</strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiCreditCard />
+                  <div>
+                    <span>Amount</span>
+                    <strong>
+                      {formatAmount(selectedWithdrawal.amount)}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiCheck />
+                  <div>
+                    <span>Status</span>
+                    <span
+                      className={`${styles.statusBadge} ${getStatusClass(
+                        selectedWithdrawal.status
+                      )}`}
+                    >
+                      {selectedWithdrawal.status}
+                    </span>
+                  </div>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <FiCalendar />
+                  <div>
+                    <span>Requested Date</span>
+                    <strong>
+                      {formatDate(selectedWithdrawal.createdAt)}
+                    </strong>
+                  </div>
                 </div>
               </div>
 
-              <div className="modal-footer">
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setSelectedWithdrawal(null);
-                    setAction("");
-                  }}
-                >
-                  Close
-                </button>
+              <div className={styles.rejectionBox}>
+                <span>Rejection Reason</span>
+                <p>
+                  {selectedWithdrawal.rejectionReason || "—"}
+                </p>
               </div>
 
+              <div className={styles.historySection}>
+                <h3>Status History</h3>
+
+                {selectedWithdrawal.statusHistory?.length > 0 ? (
+                  <div className={styles.historyList}>
+                    {selectedWithdrawal.statusHistory.map(
+                      (history, index) => (
+                        <div
+                          className={styles.historyItem}
+                          key={index}
+                        >
+                          <div className={styles.historyTop}>
+                            <strong>{history.status}</strong>
+                            <span>{formatDate(history.changedAt)}</span>
+                          </div>
+
+                          <p>
+                            {history.reason || "No additional details"}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <p className={styles.noData}>
+                    No status history available.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.modalFooter}>
+              <button
+                className={styles.cancelButton}
+                onClick={closeActionDialog}
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Action Confirmation Dialog */}
+      {/* ACTION CONFIRMATION MODAL */}
       {selectedWithdrawal && action !== "details" && (
         <div
-          className="modal d-block"
-          tabIndex="-1"
-          role="dialog"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          className={styles.modalOverlay}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeActionDialog();
+          }}
         >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-
-              <div className="modal-header">
-                <h5 className="modal-title fw-bold">
+          <div
+            className={styles.actionModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="withdrawal-action-title"
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <span className={styles.eyebrow}>WITHDRAWAL ACTION</span>
+                <h2 id="withdrawal-action-title">
                   {actionLabels[action]}
-                </h5>
-
-                <button
-                  className="btn-close"
-                  disabled={processing}
-                  onClick={closeActionDialog}
-                />
+                </h2>
               </div>
 
-              <div className="modal-body">
-                <p>
-                  User:{" "}
+              <button
+                onClick={closeActionDialog}
+                disabled={processing}
+                aria-label="Close action dialog"
+              >
+                <FiX />
+              </button>
+            </div>
+
+            <div className={styles.modalBody}>
+              <div className={styles.actionSummary}>
+                <div>
+                  <span>User</span>
                   <strong>
                     {selectedWithdrawal.user?.fullName || "Unknown User"}
                   </strong>
-                </p>
+                </div>
 
-                <p>
-                  Amount:{" "}
+                <div>
+                  <span>Amount</span>
                   <strong>
                     {formatAmount(selectedWithdrawal.amount)}{" "}
                     {selectedWithdrawal.assetType}
                   </strong>
-                </p>
+                </div>
 
-                <p>
-                  Current Status:{" "}
+                <div>
+                  <span>Current Status</span>
                   <strong>{selectedWithdrawal.status}</strong>
-                </p>
+                </div>
+              </div>
 
-                <label className="form-label fw-semibold">
-                  {action === "reject"
-                    ? "Rejection Reason"
-                    : "Reason / Admin Note"}
-                </label>
-
-                <textarea
-                  className="form-control"
-                  rows="3"
-                  maxLength={500}
-                  placeholder={
-                    action === "reject"
-                      ? "Enter the reason for rejection..."
-                      : "Enter an optional note..."
-                  }
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  disabled={processing}
-                />
-
-                <small className="text-muted">
-                  Maximum 500 characters.
-                </small>
-
-                {error && (
-                  <div className="alert alert-danger mt-3 mb-0">
-                    {error}
-                  </div>
+              <label htmlFor="withdrawal-reason">
+                {action === "reject"
+                  ? "Rejection Reason"
+                  : "Reason / Admin Note"}
+                {action === "reject" && (
+                  <span className={styles.required}> *</span>
                 )}
+              </label>
+
+              <textarea
+                id="withdrawal-reason"
+                rows="4"
+                maxLength={500}
+                placeholder={
+                  action === "reject"
+                    ? "Enter the reason for rejection..."
+                    : "Enter an optional note..."
+                }
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                disabled={processing}
+              />
+
+              <div className={styles.characterCount}>
+                {reason.length}/500 characters
               </div>
 
-              <div className="modal-footer">
-                <button
-                  className="btn btn-outline-secondary"
-                  onClick={closeActionDialog}
-                  disabled={processing}
-                >
-                  Cancel
-                </button>
+              {error && (
+                <div className={styles.modalError}>
+                  <FiAlertCircle />
+                  {error}
+                </div>
+              )}
+            </div>
 
-                <button
-                  className={`btn ${
-                    action === "reject"
-                      ? "btn-danger"
-                      : "btn-primary"
-                  }`}
-                  onClick={handleAction}
-                  disabled={
-                    processing ||
-                    (action === "reject" && !reason.trim())
-                  }
-                >
-                  {processing
-                    ? "Processing..."
-                    : "Confirm"}
-                </button>
-              </div>
+            <div className={styles.modalFooter}>
+              <button
+                className={styles.cancelButton}
+                onClick={closeActionDialog}
+                disabled={processing}
+              >
+                Cancel
+              </button>
 
+              <button
+                className={
+                  action === "reject"
+                    ? styles.dangerConfirmButton
+                    : styles.confirmButton
+                }
+                onClick={handleAction}
+                disabled={
+                  processing ||
+                  (action === "reject" && !reason.trim())
+                }
+              >
+                {processing ? "Processing..." : "Confirm"}
+              </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
   );
 }

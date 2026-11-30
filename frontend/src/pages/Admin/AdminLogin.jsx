@@ -1,7 +1,9 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FiLock, FiMail, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminLogin.module.css";
 
 function AdminLogin({ onLogin }) {
   const navigate = useNavigate();
@@ -13,6 +15,7 @@ function AdminLogin({ onLogin }) {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -56,56 +59,100 @@ function AdminLogin({ onLogin }) {
   };
 
   return (
-    <div className="container d-flex justify-content-center align-items-center min-vh-100">
-      <div className="card shadow p-4" style={{ width: "100%", maxWidth: "420px" }}>
-        <h3 className="text-center mb-2">VELOop Admin</h3>
+    <div className={styles.loginPage}>
+      <div className={styles.backgroundGlow}></div>
 
-        <p className="text-center text-muted mb-4">
-          Sign in to your admin account
-        </p>
+      <div className={styles.loginCard}>
+        <div className={styles.brand}>
+          <div className={styles.logo}>
+            VELO<span>op</span>
+          </div>
+
+          <div className={styles.adminBadge}>
+            <FiShield />
+            <span>ADMIN PORTAL</span>
+          </div>
+        </div>
+
+        <div className={styles.heading}>
+          <h1>Welcome Back</h1>
+          <p>Sign in to access your administration panel.</p>
+        </div>
+
+        <div className={styles.divider}></div>
 
         {error && (
-          <div className="alert alert-danger">{error}</div>
+          <div className={styles.errorMessage}>
+            {error}
+          </div>
         )}
 
         <form onSubmit={handleSubmit}>
-          <div className="mb-3">
-            <label className="form-label">Email Address</label>
-            <input
-              type="email"
-              name="email"
-              className="form-control"
-              placeholder="Enter admin email"
-              value={formData.email}
-              onChange={handleChange}
-              autoComplete="username"
-              required
-            />
+          <div className={styles.formGroup}>
+            <label htmlFor="admin-email">Email Address</label>
+
+            <div className={styles.inputWrapper}>
+              <FiMail className={styles.inputIcon} />
+
+              <input
+                id="admin-email"
+                type="email"
+                name="email"
+                placeholder="Enter your admin email"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="username"
+                required
+              />
+            </div>
           </div>
 
-          <div className="mb-3">
-            <label className="form-label">Password</label>
-            <input
-              type="password"
-              name="password"
-              className="form-control"
-              placeholder="Enter password"
-              value={formData.password}
-              onChange={handleChange}
-              autoComplete="current-password"
-              required
-            />
+          <div className={styles.formGroup}>
+            <label htmlFor="admin-password">Password</label>
+
+            <div className={styles.inputWrapper}>
+              <FiLock className={styles.inputIcon} />
+
+              <input
+                id="admin-password"
+                type={showPassword ? "text" : "password"}
+                name="password"
+                placeholder="Enter your password"
+                value={formData.password}
+                onChange={handleChange}
+                autoComplete="current-password"
+                required
+              />
+
+              <button
+                type="button"
+                className={styles.passwordToggle}
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <FiEyeOff /> : <FiEye />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary w-100"
+            className={styles.loginButton}
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Admin Login"}
+            {loading ? "Signing in..." : "Sign In to Admin Panel"}
           </button>
         </form>
+
+        <div className={styles.securityNote}>
+          <FiLock />
+          <span>Secure administrator access</span>
+        </div>
       </div>
+
+      <p className={styles.footer}>
+        VELOop Rewards Management System
+      </p>
     </div>
   );
 }

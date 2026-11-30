@@ -1,6 +1,18 @@
 
 import { useEffect, useState } from "react";
+import {
+  FiAward,
+  FiPlus,
+  FiEdit2,
+  FiPower,
+  FiRefreshCw,
+  FiCheckCircle,
+  FiXCircle,
+  FiX,
+  FiLayers
+} from "react-icons/fi";
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminLevels.module.css";
 
 const emptyForm = {
   levelNumber: "",
@@ -29,7 +41,8 @@ function AdminLevels() {
       setError("");
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to load level configurations."
+        err.response?.data?.message ||
+        "Unable to load level configurations."
       );
     } finally {
       setLoading(false);
@@ -68,6 +81,13 @@ function AdminLevels() {
     setShowForm(true);
   };
 
+  const closeForm = () => {
+    if (saving) return;
+    setShowForm(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -95,7 +115,8 @@ function AdminLevels() {
       await fetchLevels();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to save level configuration."
+        err.response?.data?.message ||
+        "Unable to save level configuration."
       );
     } finally {
       setSaving(false);
@@ -130,239 +151,346 @@ function AdminLevels() {
       await fetchLevels();
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to change level status."
+        err.response?.data?.message ||
+        "Unable to change level status."
       );
     }
   };
 
-  if (loading) {
-    return <div className="container py-4">Loading levels...</div>;
-  }
+  const activeCount = levels.filter((level) => level.isActive).length;
+  const inactiveCount = levels.length - activeCount;
 
   return (
-    <div className="container-fluid py-4">
-      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div className={styles.page}>
+      <div className={styles.header}>
         <div>
-          <h2 className="mb-1">Level Configuration</h2>
-          <p className="text-muted mb-0">
-            Create and manage user levels and XP requirements.
-          </p>
+          <div className={styles.eyebrow}>
+            <FiLayers />
+            ADMIN MANAGEMENT
+          </div>
+          <h1>Level Configuration</h1>
+          <p>Create and manage user levels and XP requirements.</p>
         </div>
 
-        <button className="btn btn-primary" onClick={openCreateForm}>
-          + Add New Level
-        </button>
+        <div className={styles.headerActions}>
+          <button
+            className={styles.refreshButton}
+            onClick={fetchLevels}
+            disabled={loading}
+          >
+            <FiRefreshCw className={loading ? styles.spinning : ""} />
+            Refresh
+          </button>
+
+          <button
+            className={styles.addButton}
+            onClick={openCreateForm}
+          >
+            <FiPlus />
+            Add New Level
+          </button>
+        </div>
       </div>
 
       {message && (
-        <div className="alert alert-success">{message}</div>
-      )}
-
-      {error && (
-        <div className="alert alert-danger">{error}</div>
-      )}
-
-      {showForm && (
-        <div className="card shadow-sm mb-4">
-          <div className="card-header">
-            <h5 className="mb-0">
-              {editingId ? "Edit Level" : "Create New Level"}
-            </h5>
-          </div>
-
-          <div className="card-body">
-            <form onSubmit={handleSubmit}>
-              <div className="row g-3">
-                <div className="col-md-4">
-                  <label className="form-label">Level Number</label>
-                  <input
-                    type="number"
-                    name="levelNumber"
-                    className="form-control"
-                    min="1"
-                    step="1"
-                    value={form.levelNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label">Level Name</label>
-                  <input
-                    type="text"
-                    name="levelName"
-                    className="form-control"
-                    value={form.levelName}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-4">
-                  <label className="form-label">Required XP</label>
-                  <input
-                    type="number"
-                    name="requiredXP"
-                    className="form-control"
-                    min="0"
-                    step="1"
-                    value={form.requiredXP}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Badge Image URL or Path</label>
-                  <input
-                    type="text"
-                    name="badgeImage"
-                    className="form-control"
-                    value={form.badgeImage}
-                    onChange={handleChange}
-                    placeholder="Optional"
-                  />
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Description</label>
-                  <input
-                    type="text"
-                    name="description"
-                    className="form-control"
-                    value={form.description}
-                    onChange={handleChange}
-                    placeholder="Optional"
-                  />
-                </div>
-
-                <div className="col-12">
-                  <label className="form-label">
-                    Reason for {editingId ? "updating" : "creating"} this level
-                  </label>
-                  <textarea
-                    name="reason"
-                    className="form-control"
-                    rows="2"
-                    value={form.reason}
-                    onChange={handleChange}
-                    placeholder="Enter a reason for the audit log"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="d-flex gap-2 mt-3">
-                <button
-                  type="submit"
-                  className="btn btn-success"
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                    ? "Update Level"
-                    : "Create Level"}
-                </button>
-
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => {
-                    setShowForm(false);
-                    setEditingId(null);
-                    setForm(emptyForm);
-                  }}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
+        <div className={styles.successMessage}>
+          <FiCheckCircle />
+          {message}
+          <button onClick={() => setMessage("")} aria-label="Dismiss message">
+            <FiX />
+          </button>
         </div>
       )}
 
-      <div className="card shadow-sm">
-        <div className="card-header d-flex justify-content-between align-items-center">
-          <h5 className="mb-0">All Levels</h5>
-          <span className="badge bg-secondary">
+      {error && (
+        <div className={styles.errorMessage}>
+          <FiXCircle />
+          {error}
+          <button onClick={() => setError("")} aria-label="Dismiss error">
+            <FiX />
+          </button>
+        </div>
+      )}
+
+      <div className={styles.statsGrid}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <FiAward />
+          </div>
+          <div>
+            <span>Total Levels</span>
+            <strong>{levels.length}</strong>
+          </div>
+        </div>
+
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.activeIcon}`}>
+            <FiCheckCircle />
+          </div>
+          <div>
+            <span>Active Levels</span>
+            <strong>{activeCount}</strong>
+          </div>
+        </div>
+
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.inactiveIcon}`}>
+            <FiPower />
+          </div>
+          <div>
+            <span>Inactive Levels</span>
+            <strong>{inactiveCount}</strong>
+          </div>
+        </div>
+      </div>
+
+      {showForm && (
+        <section className={styles.formCard}>
+          <div className={styles.formHeader}>
+            <div>
+              <h2>{editingId ? "Edit Level" : "Create New Level"}</h2>
+              <p>
+                {editingId
+                  ? "Update the selected level configuration."
+                  : "Enter the details for the new user level."}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={closeForm}
+              disabled={saving}
+              aria-label="Close form"
+            >
+              <FiX />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className={styles.formGrid}>
+              <div className={styles.field}>
+                <label htmlFor="levelNumber">Level Number *</label>
+                <input
+                  id="levelNumber"
+                  type="number"
+                  name="levelNumber"
+                  min="1"
+                  step="1"
+                  value={form.levelNumber}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="levelName">Level Name *</label>
+                <input
+                  id="levelName"
+                  type="text"
+                  name="levelName"
+                  value={form.levelName}
+                  onChange={handleChange}
+                  placeholder="Enter level name"
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="requiredXP">Required XP *</label>
+                <input
+                  id="requiredXP"
+                  type="number"
+                  name="requiredXP"
+                  min="0"
+                  step="1"
+                  value={form.requiredXP}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="badgeImage">Badge Image URL or Path</label>
+                <input
+                  id="badgeImage"
+                  type="text"
+                  name="badgeImage"
+                  value={form.badgeImage}
+                  onChange={handleChange}
+                  placeholder="Optional badge image URL or path"
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="description">Description</label>
+                <input
+                  id="description"
+                  type="text"
+                  name="description"
+                  value={form.description}
+                  onChange={handleChange}
+                  placeholder="Enter a short description"
+                />
+              </div>
+
+              <div className={`${styles.field} ${styles.fullWidth}`}>
+                <label htmlFor="reason">
+                  Reason for {editingId ? "updating" : "creating"} this level *
+                </label>
+                <textarea
+                  id="reason"
+                  name="reason"
+                  rows="3"
+                  value={form.reason}
+                  onChange={handleChange}
+                  placeholder="Enter a reason for the audit log"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className={styles.formActions}>
+              <button
+                type="submit"
+                className={styles.saveButton}
+                disabled={saving}
+              >
+                {saving ? (
+                  <>
+                    <FiRefreshCw className={styles.spinning} />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <FiCheckCircle />
+                    {editingId ? "Update Level" : "Create Level"}
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                className={styles.cancelButton}
+                onClick={closeForm}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className={styles.tableCard}>
+        <div className={styles.tableHeader}>
+          <div>
+            <h2>All Levels</h2>
+            <p>Manage the XP progression structure.</p>
+          </div>
+          <span className={styles.recordCount}>
             {levels.length} Total
           </span>
         </div>
 
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light">
-              <tr>
-                <th>Level</th>
-                <th>Name</th>
-                <th>Required XP</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {levels.length === 0 ? (
+        {loading ? (
+          <div className={styles.stateMessage}>
+            <FiRefreshCw className={styles.spinning} />
+            <p>Loading levels...</p>
+          </div>
+        ) : levels.length === 0 ? (
+          <div className={styles.stateMessage}>
+            <FiAward />
+            <h3>No levels configured yet</h3>
+            <p>Use Add New Level to create your first level.</p>
+          </div>
+        ) : (
+          <div className={styles.tableScroll}>
+            <table className={styles.table}>
+              <thead>
                 <tr>
-                  <td colSpan="6" className="text-center py-4">
-                    No levels configured yet.
-                  </td>
+                  <th>Level</th>
+                  <th>Name</th>
+                  <th>Required XP</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                  <th>Actions</th>
                 </tr>
-              ) : (
-                levels.map((level) => (
+              </thead>
+
+              <tbody>
+                {levels.map((level) => (
                   <tr key={level._id}>
-                    <td>{level.levelNumber}</td>
                     <td>
-                      <strong>{level.levelName}</strong>
+                      <div className={styles.levelNumber}>
+                        <FiAward />
+                        {level.levelNumber}
+                      </div>
                     </td>
-                    <td>{Number(level.requiredXP).toLocaleString()} XP</td>
-                    <td>{level.description || "—"}</td>
+
+                    <td>
+                      <strong className={styles.levelName}>
+                        {level.levelName}
+                      </strong>
+                    </td>
+
+                    <td className={styles.xpValue}>
+                      {Number(level.requiredXP).toLocaleString()} XP
+                    </td>
+
+                    <td className={styles.descriptionCell}>
+                      {level.description || "—"}
+                    </td>
+
                     <td>
                       <span
-                        className={`badge ${
-                          level.isActive ? "bg-success" : "bg-secondary"
+                        className={`${styles.statusBadge} ${
+                          level.isActive ? styles.active : styles.inactive
                         }`}
                       >
                         {level.isActive ? "Active" : "Inactive"}
                       </span>
                     </td>
+
                     <td>
-                      <div className="d-flex gap-2 flex-wrap">
+                      <div className={styles.actionButtons}>
                         <button
-                          className="btn btn-sm btn-outline-primary"
+                          className={styles.editButton}
                           onClick={() => openEditForm(level)}
                         >
+                          <FiEdit2 />
                           Edit
                         </button>
 
                         <button
-                          className={`btn btn-sm ${
+                          className={
                             level.isActive
-                              ? "btn-outline-danger"
-                              : "btn-outline-success"
-                          }`}
+                              ? styles.deactivateButton
+                              : styles.activateButton
+                          }
                           onClick={() => handleStatusChange(level)}
                         >
+                          <FiPower />
                           {level.isActive ? "Deactivate" : "Activate"}
                         </button>
                       </div>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-      <p className="text-muted small mt-3">
-        Note: Changing XP requirements can affect users' displayed level
-        progress because progression uses the active level configurations.
-      </p>
+      <div className={styles.note}>
+        <FiAward />
+        <p>
+          <strong>Note:</strong> Changing XP requirements can affect users'
+          displayed level progress because progression uses the active level
+          configurations.
+        </p>
+      </div>
     </div>
   );
 }

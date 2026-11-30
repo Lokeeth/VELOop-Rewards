@@ -1,6 +1,18 @@
 
 import { useEffect, useState } from "react";
+import {
+  FiActivity,
+  FiShield,
+  FiSearch,
+  FiRefreshCw,
+  FiArrowLeft,
+  FiArrowRight,
+  FiXCircle,
+  FiClock,
+  FiFileText
+} from "react-icons/fi";
 import adminAPI from "../../services/adminAPI";
+import styles from "./AdminLogs.module.css";
 
 function AdminLogs() {
   const [activeTab, setActiveTab] = useState("audit");
@@ -10,6 +22,7 @@ function AdminLogs() {
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     const fetchLogs = async () => {
@@ -50,7 +63,7 @@ function AdminLogs() {
     };
 
     fetchLogs();
-  }, [activeTab, page, search]);
+  }, [activeTab, page, search, refreshKey]);
 
   const changeTab = (tab) => {
     setActiveTab(tab);
@@ -74,189 +87,282 @@ function AdminLogs() {
     return user.fullName || user.userId || user.email || "-";
   };
 
+  const getActivityStatus = (status) => {
+    if (status === "completed") return styles.completed;
+    if (status === "failed") return styles.failed;
+    return styles.otherStatus;
+  };
+
+  const totalPages = pagination.totalPages || 1;
+
   return (
-    <div className="container-fluid p-4">
-      <div className="mb-4">
-        <h2 className="fw-bold">Activity & Audit Logs</h2>
-        <p className="text-muted">
-          Review administrative actions and user activities.
-        </p>
-      </div>
-
-      {/* Tabs */}
-      <div className="d-flex gap-2 flex-wrap mb-4">
-        <button
-          className={`btn ${
-            activeTab === "audit"
-              ? "btn-primary"
-              : "btn-outline-primary"
-          }`}
-          onClick={() => changeTab("audit")}
-        >
-          Admin Audit Logs
-        </button>
+    <div className={styles.page}>
+      <div className={styles.header}>
+        <div>
+          <div className={styles.eyebrow}>
+            <FiShield />
+            ADMIN MANAGEMENT
+          </div>
+          <h1>Activity & Audit Logs</h1>
+          <p>Review administrative actions and user activities.</p>
+        </div>
 
         <button
-          className={`btn ${
-            activeTab === "activity"
-              ? "btn-primary"
-              : "btn-outline-primary"
-          }`}
-          onClick={() => changeTab("activity")}
+          className={styles.refreshButton}
+          onClick={() => setRefreshKey((current) => current + 1)}
+          disabled={loading}
         >
-          User Activity Logs
+          <FiRefreshCw className={loading ? styles.spinning : ""} />
+          Refresh
         </button>
       </div>
 
-      {/* Search */}
-      <div className="card shadow-sm mb-4">
-        <div className="card-body">
-          <label className="form-label">Search Logs</label>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search actions, descriptions, records..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Error */}
-      {error && (
-        <div className="alert alert-danger">{error}</div>
-      )}
-
-      {/* Logs Table */}
-      <div className="card shadow-sm">
-        <div className="card-header bg-white py-3">
-          <h5 className="mb-0">
-            {activeTab === "audit"
-              ? "Admin Audit Records"
-              : "User Activity Records"}
-          </h5>
+      <div className={styles.statsGrid}>
+        <div className={styles.statCard}>
+          <div className={styles.statIcon}>
+            <FiFileText />
+          </div>
+          <div>
+            <span>Current Records</span>
+            <strong>{pagination.total ?? 0}</strong>
+          </div>
         </div>
 
-        <div className="card-body">
-          {loading ? (
-            <p className="text-muted">Loading logs...</p>
-          ) : logs.length === 0 ? (
-            <p className="text-muted mb-0">No records found.</p>
-          ) : (
-            <div className="table-responsive">
-              <table className="table table-hover align-middle">
-                {activeTab === "audit" ? (
-                  <>
-                    <thead>
-                      <tr>
-                        <th>Admin</th>
-                        <th>Action</th>
-                        <th>Affected Model</th>
-                        <th>Reason</th>
-                        <th>Change Summary</th>
-                        <th>Date</th>
-                      </tr>
-                    </thead>
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.auditIcon}`}>
+            <FiShield />
+          </div>
+          <div>
+            <span>Log Category</span>
+            <strong>
+              {activeTab === "audit" ? "Audit" : "Activity"}
+            </strong>
+          </div>
+        </div>
 
-                    <tbody>
-                      {logs.map((log) => (
-                        <tr key={log._id}>
-                          <td>{getAdminName(log.admin)}</td>
-                          <td>
-                            <span className="badge bg-primary">
-                              {log.action}
-                            </span>
-                          </td>
-                          <td>{log.affectedModel || "-"}</td>
-                          <td>{log.reason || "-"}</td>
-                          <td>{log.changeSummary || "-"}</td>
-                          <td>{formatDate(log.createdAt)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </>
-                ) : (
-                  <>
-                    <thead>
-                      <tr>
-                        <th>User</th>
-                        <th>Activity</th>
-                        <th>Description</th>
-                        <th>Asset</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {logs.map((log) => (
-                        <tr key={log._id}>
-                          <td>{getUserName(log.user)}</td>
-                          <td>{log.activityType}</td>
-                          <td>{log.description}</td>
-                          <td>{log.assetType || "-"}</td>
-                          <td>{log.amount ?? "-"}</td>
-                          <td>
-                            <span
-                              className={`badge ${
-                                log.status === "completed"
-                                  ? "bg-success"
-                                  : log.status === "failed"
-                                  ? "bg-danger"
-                                  : "bg-warning text-dark"
-                              }`}
-                            >
-                              {log.status}
-                            </span>
-                          </td>
-                          <td>{formatDate(log.createdAt)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </>
-                )}
-              </table>
-            </div>
-          )}
-
-          {/* Pagination */}
-          <div className="d-flex justify-content-between align-items-center mt-3">
-            <small className="text-muted">
-              Total records: {pagination.total ?? 0}
-            </small>
-
-            <div className="d-flex gap-2 align-items-center">
-              <button
-                className="btn btn-outline-secondary btn-sm"
-                disabled={page <= 1 || loading}
-                onClick={() => setPage((prev) => prev - 1)}
-              >
-                Previous
-              </button>
-
-              <span className="small">
-                Page {pagination.page ?? page} of{" "}
-                {pagination.totalPages ?? 0}
-              </span>
-
-              <button
-                className="btn btn-outline-secondary btn-sm"
-                disabled={
-                  loading ||
-                  page >= (pagination.totalPages || 1)
-                }
-                onClick={() => setPage((prev) => prev + 1)}
-              >
-                Next
-              </button>
-            </div>
+        <div className={styles.statCard}>
+          <div className={`${styles.statIcon} ${styles.pageIcon}`}>
+            <FiActivity />
+          </div>
+          <div>
+            <span>Current Page</span>
+            <strong>{pagination.page ?? page}</strong>
           </div>
         </div>
       </div>
+
+      <section className={styles.contentCard}>
+        <div className={styles.tabs}>
+          <button
+            className={`${styles.tabButton} ${
+              activeTab === "audit" ? styles.activeTab : ""
+            }`}
+            onClick={() => changeTab("audit")}
+          >
+            <FiShield />
+            Admin Audit Logs
+          </button>
+
+          <button
+            className={`${styles.tabButton} ${
+              activeTab === "activity" ? styles.activeTab : ""
+            }`}
+            onClick={() => changeTab("activity")}
+          >
+            <FiActivity />
+            User Activity Logs
+          </button>
+        </div>
+
+        <div className={styles.searchSection}>
+          <label htmlFor="logSearch">Search Logs</label>
+
+          <div className={styles.searchWrapper}>
+            <FiSearch />
+            <input
+              id="logSearch"
+              type="text"
+              placeholder="Search actions, descriptions, records..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div className={styles.errorMessage}>
+            <FiXCircle />
+            {error}
+          </div>
+        )}
+
+        <div className={styles.tableHeader}>
+          <div>
+            <h2>
+              {activeTab === "audit"
+                ? "Admin Audit Records"
+                : "User Activity Records"}
+            </h2>
+            <p>
+              {activeTab === "audit"
+                ? "Track changes made by administrators."
+                : "Review recorded user activities."}
+            </p>
+          </div>
+
+          <span className={styles.recordCount}>
+            {pagination.total ?? 0} records
+          </span>
+        </div>
+
+        {loading ? (
+          <div className={styles.stateMessage}>
+            <FiRefreshCw className={styles.spinning} />
+            <p>Loading logs...</p>
+          </div>
+        ) : logs.length === 0 ? (
+          <div className={styles.stateMessage}>
+            <FiFileText />
+            <h3>No records found</h3>
+            <p>
+              Try changing your search or selecting another log category.
+            </p>
+          </div>
+        ) : (
+          <div className={styles.tableScroll}>
+            {activeTab === "audit" ? (
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Affected Model</th>
+                    <th>Reason</th>
+                    <th>Change Summary</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {logs.map((log) => (
+                    <tr key={log._id}>
+                      <td>
+                        <strong className={styles.primaryText}>
+                          {getAdminName(log.admin)}
+                        </strong>
+                      </td>
+
+                      <td>
+                        <span className={styles.actionBadge}>
+                          {log.action || "-"}
+                        </span>
+                      </td>
+
+                      <td>{log.affectedModel || "-"}</td>
+
+                      <td className={styles.longText}>
+                        {log.reason || "-"}
+                      </td>
+
+                      <td className={styles.longText}>
+                        {log.changeSummary || "-"}
+                      </td>
+
+                      <td className={styles.dateCell}>
+                        <FiClock />
+                        {formatDate(log.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Activity</th>
+                    <th>Description</th>
+                    <th>Asset</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {logs.map((log) => (
+                    <tr key={log._id}>
+                      <td>
+                        <strong className={styles.primaryText}>
+                          {getUserName(log.user)}
+                        </strong>
+                      </td>
+
+                      <td>{log.activityType || "-"}</td>
+
+                      <td className={styles.longText}>
+                        {log.description || "-"}
+                      </td>
+
+                      <td>{log.assetType || "-"}</td>
+
+                      <td className={styles.amountCell}>
+                        {log.amount ?? "-"}
+                      </td>
+
+                      <td>
+                        <span
+                          className={`${styles.statusBadge} ${getActivityStatus(log.status)}`}
+                        >
+                          {log.status || "Unknown"}
+                        </span>
+                      </td>
+
+                      <td className={styles.dateCell}>
+                        <FiClock />
+                        {formatDate(log.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
+        <div className={styles.pagination}>
+          <span className={styles.totalRecords}>
+            Total records: <strong>{pagination.total ?? 0}</strong>
+          </span>
+
+          <div className={styles.paginationControls}>
+            <button
+              onClick={() => setPage((prev) => prev - 1)}
+              disabled={page <= 1 || loading}
+            >
+              <FiArrowLeft />
+              Previous
+            </button>
+
+            <span>
+              Page <strong>{pagination.page ?? page}</strong> of{" "}
+              <strong>{totalPages}</strong>
+            </span>
+
+            <button
+              onClick={() => setPage((prev) => prev + 1)}
+              disabled={loading || page >= totalPages}
+            >
+              Next
+              <FiArrowRight />
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
