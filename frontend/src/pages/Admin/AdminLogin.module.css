@@ -229,3 +229,32 @@
     font-size: 22px;
   }
 }
+
+.demoButton {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  border: 1px solid #536487;
+  border-radius: 9px;
+  background: #29344d;
+  color: #b9cefa;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.demoButton:hover:not(:disabled) {
+  background: #354666;
+  border-color: #5b8def;
+}
+
+.demoButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+

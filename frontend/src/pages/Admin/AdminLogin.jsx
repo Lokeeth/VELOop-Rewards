@@ -1,7 +1,14 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiLock, FiMail, FiEye, FiEyeOff, FiShield } from "react-icons/fi";
+import {
+  FiLock,
+  FiMail,
+  FiEye,
+  FiEyeOff,
+  FiShield,
+  FiUser
+} from "react-icons/fi";
 import adminAPI from "../../services/adminAPI";
 import styles from "./AdminLogin.module.css";
 
@@ -16,6 +23,15 @@ function AdminLogin({ onLogin }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Use a dedicated demo account here.
+  const fillDemoCredentials = () => {
+    setFormData({
+      email: "admin1@gmail.com",
+      password: "admin1@12345"
+    });
+    setError("");
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -141,6 +157,16 @@ function AdminLogin({ onLogin }) {
             disabled={loading}
           >
             {loading ? "Signing in..." : "Sign In to Admin Panel"}
+          </button>
+
+          <button
+            type="button"
+            className={styles.demoButton}
+            onClick={fillDemoCredentials}
+            disabled={loading}
+          >
+            <FiUser />
+            Fill Demo Credentials
           </button>
         </form>
 
